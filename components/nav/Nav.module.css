@@ -1,0 +1,114 @@
+/* Nav.module.css */
+
+.nav {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  z-index: 100;
+  
+  /* Glassmorphism */
+  background-color: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  
+  padding: 0.25rem;
+  
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.nav.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.nav.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(80px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav {
+    transition: none !important;
+    transform: translateX(-50%) translateY(0) !important;
+  }
+  .nav.hidden {
+    opacity: 0;
+  }
+}
+
+/* ─── Pill Link List ─────────────────────────────────────────────────────── */
+.pillList {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pillLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.875rem;
+  border-radius: 9999px;
+  
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  letter-spacing: var(--tracking-mono);
+  white-space: nowrap;
+  
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.pillLink:hover,
+.pillLink:focus-visible {
+  color: var(--color-text-primary);
+  background-color: rgba(255, 255, 255, 0.04);
+  outline: none;
+}
+
+.pillLink.active {
+  color: var(--color-text-primary);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ─── Mobile adjustments ─────────────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .nav {
+    width: 90vw;
+    max-width: 340px;
+    overflow-x: auto; /* Allow horizontal scroll if needed */
+    scrollbar-width: none; /* Hide scrollbar */
+  }
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .pillList {
+    gap: 0;
+    justify-content: space-between;
+    width: 100%;
+  }
+  
+  .pillLink {
+    padding: 0.5rem;
+    font-size: 9px; /* Slightly smaller for fitting */
+    letter-spacing: 0;
+    flex-shrink: 0;
+  }
+}
+
+/* Removed drawer styles entirely, the pill is mobile-friendly */

@@ -1,0 +1,84 @@
+/* FocusSection.module.css */
+
+.section {
+  background-color: var(--color-bg-primary);
+  padding: var(--space-section) 0;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding: var(--space-section-lg) 0;
+  }
+}
+
+.inner {
+  width: 100%;
+}
+
+.header {
+  padding: 0 1.5rem;
+  margin-bottom: 2rem; /* Tighter on mobile */
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .header {
+    padding: 0 3rem;
+    margin-bottom: 4rem;
+  }
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+}
+
+.subtitle {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* ─── Horizontal Scroll ─────────────────────────────────────────────────── */
+.scrollContainer {
+  width: 100%;
+  overflow-x: auto;
+  padding: 0 1.5rem 2rem 1.5rem; /* bottom padding for shadow/hover space */
+  scroll-snap-type: x mandatory;
+}
+
+@media (min-width: 768px) {
+  .scrollContainer {
+    padding: 0 3rem 2rem 3rem;
+  }
+}
+
+.track {
+  display: inline-flex;
+  gap: 1.5rem;
+}
+
+/* ─── Scroll reveal ─────────────────────────────────────────────────────── */
+.section:not(.sectionReveal) {
+  opacity: 0;
+}
+
+.section.sectionReveal {
+  opacity: 1;
+  transition: opacity 800ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section {
+    animation: none;
+    opacity: 1 !important;
+    transition: none;
+  }
+}

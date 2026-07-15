@@ -1,0 +1,125 @@
+/* ─── AmbientBackground — pure CSS @keyframes particle drift ───────────────
+   No JavaScript, no canvas, no WebGL.
+   Requirement 9.1: CSS/SVG ambient effect only.
+   Requirement 9.4: Zero JS bundle contribution for this animation.
+   Requirement 9.5: Fully disabled under prefers-reduced-motion: reduce
+                    via the global rule in globals.css (animation-duration: 0.01ms).
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.ambient {
+  /* Fixed layer behind all content */
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;        /* never intercept clicks */
+  z-index: 0;                  /* behind all page sections */
+  overflow: hidden;
+  aria-hidden: true;           /* purely decorative */
+}
+
+/* ─── SVG wrapper ─────────────────────────────────────────────────────────── */
+.svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ─── Keyframes ──────────────────────────────────────────────────────────── */
+
+/* Gentle vertical drift + subtle opacity pulse for particle nodes */
+@keyframes particleDrift {
+  0% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-60px) translateX(12px);
+    opacity: 0;
+  }
+}
+
+/* Slow circuit-line pulse: stroke-dashoffset draws the path */
+@keyframes linePulse {
+  0% {
+    stroke-dashoffset: 320;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.35;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* Gentle node glow — scale + opacity */
+@keyframes nodeGlow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.6);
+    opacity: 0.5;
+  }
+}
+
+/* ─── Particle dots ──────────────────────────────────────────────────────── */
+
+/* Base class shared by all particles */
+.particle {
+  animation: particleDrift linear infinite;
+  will-change: transform, opacity;
+}
+
+.p1  { animation-duration: 14s; animation-delay:  0s;   }
+.p2  { animation-duration: 18s; animation-delay: -4s;   }
+.p3  { animation-duration: 22s; animation-delay: -9s;   }
+.p4  { animation-duration: 16s; animation-delay: -2s;   }
+.p5  { animation-duration: 20s; animation-delay: -7s;   }
+.p6  { animation-duration: 25s; animation-delay: -13s;  }
+.p7  { animation-duration: 17s; animation-delay: -1s;   }
+.p8  { animation-duration: 12s; animation-delay: -6s;   }
+
+/* ─── Circuit lines ──────────────────────────────────────────────────────── */
+
+.line {
+  animation: linePulse ease-in-out infinite;
+  will-change: stroke-dashoffset, opacity;
+}
+
+.l1 { animation-duration: 10s; animation-delay:  0s;   }
+.l2 { animation-duration: 14s; animation-delay: -5s;   }
+.l3 { animation-duration: 18s; animation-delay: -8s;   }
+
+/* ─── Node glows ─────────────────────────────────────────────────────────── */
+
+.node {
+  animation: nodeGlow ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.n1 { animation-duration: 8s;  animation-delay:  0s;   }
+.n2 { animation-duration: 11s; animation-delay: -3s;   }
+.n3 { animation-duration: 9s;  animation-delay: -6s;   }
+
+/* ─── Reduced-motion override ────────────────────────────────────────────── */
+/* The global rule in globals.css already sets animation-duration: 0.01ms !important
+   on all elements under prefers-reduced-motion: reduce.
+   This rule additionally hides the element entirely for belt-and-suspenders
+   compliance with Requirement 9.5. */
+@media (prefers-reduced-motion: reduce) {
+  .ambient {
+    display: none;
+  }
+}

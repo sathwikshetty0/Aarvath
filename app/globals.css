@@ -1,0 +1,120 @@
+/* ─── Design tokens ─────────────────────────────────────────────────────────
+   Must be the first import so all custom properties are available to every
+   subsequent rule in this file and in CSS Modules that cascade from it. */
+@import '../styles/tokens.css';
+
+/* ─── CSS Reset ─────────────────────────────────────────────────────────────
+   Minimal, focused reset: box-sizing, margin/padding, and border defaults. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid transparent;
+}
+
+/* ─── HTML baseline ─────────────────────────────────────────────────────────
+   scroll-behavior: smooth enables anchor-link smooth scrolling required by
+   Requirement 2.4. Reduced-motion override is applied below. */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* ─── Body typography baseline ──────────────────────────────────────────────
+   font-family  → --font-body (Inter) for all paragraph-level text
+   line-height  → --leading-body (1.6) satisfies the ≥1.6 requirement
+   background   → --color-bg-primary (#08080A Deep Obsidian)
+   color        → --color-text-primary (#F2F2F7 Signal White) */
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* ─── Custom cursor — desktop only ─────────────────────────────────────────
+   Hide native cursor on pointer-fine devices. The custom cursor component
+   handles rendering. Touch devices retain native cursor behavior. */
+@media (hover: hover) and (pointer: fine) {
+  *, *::before, *::after {
+    cursor: none !important;
+  }
+}
+
+/* ─── Media defaults ────────────────────────────────────────────────────────
+   Images and video are block-level and constrained to their container. */
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* ─── Link defaults ─────────────────────────────────────────────────────────
+   Inherit colour so links blend with surrounding text unless styled
+   explicitly in a component. */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ─── List defaults ─────────────────────────────────────────────────────────
+   Remove default list styling; components re-apply as needed. */
+ul,
+ol {
+  list-style: none;
+}
+
+/* ─── Focus ring ────────────────────────────────────────────────────────────
+   Visible keyboard focus indicator using Logic Blue.
+   :focus-visible keeps it out of mouse interactions. */
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+/* ─── Lab Notes: global body class ──────────────────────────────────────────
+   `.lab-entry__body` must appear verbatim in the DOM for Property 12 / task
+   9.2 test assertions. CSS Modules would mangle a module class name, so this
+   class is defined globally here. The scoped `.entryBody` module class in
+   LabEntry.module.css adds the italic font treatment on top of this. */
+.lab-entry__body {
+  display: block;
+}
+
+/* ─── Scrollbar hiding for horizontal scroll sections ────────────────────── */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Reduced motion ────────────────────────────────────────────────────────
+   Collapse all animation and transition durations to near-zero, and disable
+   smooth scrolling, when the user prefers reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

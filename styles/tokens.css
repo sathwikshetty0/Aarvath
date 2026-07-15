@@ -1,0 +1,67 @@
+/* Design tokens — Aarvath Mobitech Website
+   "The Architecture of Thought" design language.
+   Single source of truth for all CSS custom properties.
+   Import this file from app/globals.css only; never import directly in components. */
+
+:root {
+  /* ─── Background colours ─────────────────────────────────────────────────── */
+  --color-bg-primary:   #08080A;   /* Deep Obsidian */
+  --color-bg-dawning:   #0D1117;   /* Dawning Background */
+  --color-bg-mid:       #0B0E14;   
+  --color-bg-card:      #0F1218;   
+
+  /* ─── Text colours ─────────────────────────────────────────────────────── */
+  --color-text-primary: #F2F2F7;   
+  --color-text-secondary: #C7C7CC;
+  --color-text-muted:   #8E8E93;   
+
+  /* ─── Accent colour ────────────────────────────────────────────────────── */
+  --color-accent:       #3B82F6;   
+
+  /* ─── Semantic colours ──────────────────────────────────────────────────── */
+  --color-border:       rgba(255, 255, 255, 0.06);
+  --color-border-subtle: rgba(255, 255, 255, 0.04);
+  --color-focus-ring:   #3B82F6;
+
+  /* ─── Typeface roles ─────────────────────────────────────────────────────── */
+  --font-display: 'Fraunces', 'Georgia', serif;
+  --font-mono:    'JetBrains Mono', 'Consolas', monospace;
+  --font-body:    'Inter', system-ui, sans-serif;
+
+  /* ─── Type scale ────────────────────────────────────────────────────────── */
+  --text-xs:   0.6875rem; /*  11px */
+  --text-sm:   0.875rem;  /*  14px */
+  --text-base: 1.125rem;  /*  18px */
+  --text-lg:   1.25rem;   /*  20px */
+  --text-xl:   1.5rem;    /*  24px */
+  --text-2xl:  2rem;      /*  32px */
+  --text-3xl:  2.5rem;    /*  40px */
+  --text-4xl:  3rem;      /*  48px */
+  --text-5xl:  4rem;      /*  64px */
+  --text-6xl:  5rem;      /*  80px */
+  --text-7xl:  6rem;      /*  96px */
+  --text-8xl:  8rem;      /* 128px */
+
+  /* ─── Line height ──────────────────────────────────────────────────────── */
+  --leading-body:    1.6;    
+  --leading-heading: 1.1;    
+  --leading-tight:   1.05;   
+
+  /* ─── Font weight ──────────────────────────────────────────────────────── */
+  --weight-light:   300;
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-bold:    700;
+
+  /* ─── Letter spacing ───────────────────────────────────────────────────── */
+  --tracking-tight:  -0.03em;  
+  --tracking-normal:  0;
+  --tracking-mono:    0.15em;  
+  --tracking-wide:    0.25em;  
+
+  /* ─── Spacing rhythm ───────────────────────────────────────────────────── */
+  --space-section:     5rem;   /* Default for mobile (py-20 eq) */
+  --space-section-md:  8rem;   /* Tablet (py-32 eq) */
+  --space-section-lg: 12rem;   /* Desktop (py-48 eq) */
+  --space-section-xl: 16rem;   /* Extra large, philosophy section */
+}

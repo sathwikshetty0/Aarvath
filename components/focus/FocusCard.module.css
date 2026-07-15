@@ -1,0 +1,142 @@
+/* FocusCard.module.css */
+
+/* ─── Pulsing animation for status tag ──────────────────────────────────── */
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(85vw, 16rem); /* Smaller width on mobile */
+  height: 18rem; /* Much shorter on mobile */
+  flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  cursor: default;
+  isolation: isolate; /* Create stacking context */
+}
+
+@media (min-width: 768px) {
+  .card {
+    width: 20rem; /* w-80 */
+    height: 28rem; /* h-[28rem] */
+  }
+}
+
+/* ─── Image & Overlay ───────────────────────────────────────────────────── */
+.imageWrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: var(--color-bg-primary);
+}
+
+.image {
+  object-fit: cover;
+  opacity: 0.3;
+  filter: blur(4px);
+  transform: scale(1.05);
+  transition: opacity 700ms ease-out, filter 700ms ease-out, transform 700ms ease-out;
+}
+
+.gradientOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 8, 10, 0.9) 0%, rgba(8, 8, 10, 0.2) 50%, transparent 100%);
+}
+
+.card:hover .image,
+.card:focus-within .image {
+  opacity: 0.7;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+/* ─── Content ───────────────────────────────────────────────────────────── */
+.content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 1rem; /* Tighter padding on mobile */
+}
+
+@media (min-width: 768px) {
+  .content {
+    padding: 1.5rem;
+  }
+}
+
+/* ─── Status tag ────────────────────────────────────────────────────────── */
+.statusTag {
+  align-self: flex-end;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-accent);
+  background-color: rgba(59, 130, 246, 0.06);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  animation: pulseSoft 3s ease-in-out infinite;
+}
+
+/* ─── Title area ────────────────────────────────────────────────────────── */
+.titleWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.index {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl); /* Smaller on mobile */
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-heading);
+  color: var(--color-text-primary);
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: var(--text-3xl);
+  }
+}
+
+/* ─── Focus indicator ───────────────────────────────────────────────────── */
+.card:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 4px;
+}
+
+/* ─── Reduced motion ────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    transition: none !important;
+  }
+
+  .card:hover .image,
+  .card:focus-within .image {
+    transform: none !important;
+  }
+  
+  .statusTag {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,207 @@
+/* OpeningSection.module.css */
+
+@keyframes blurResolve {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+@keyframes breathingGlow {
+  0%, 100% {
+    text-shadow: 0 0 30px rgba(59, 130, 246, 0.08),
+                 0 0 60px rgba(59, 130, 246, 0.04);
+  }
+  50% {
+    text-shadow: 0 0 40px rgba(59, 130, 246, 0.15),
+                 0 0 80px rgba(59, 130, 246, 0.08);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bobbing {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(6px);
+  }
+}
+
+.section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  /* support for mobile browser address bars */
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: #08080A;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.ambientGlow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.03) 0%, transparent 70%);
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ─── Logo Watermark ─────────────────────────────────────────────────────── */
+.logoWatermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80vw; /* Increased size */
+  max-width: 800px; /* Increased max size */
+  aspect-ratio: 1 / 1;
+  opacity: 0.08; /* Increased opacity (less transparent) */
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: screen;
+}
+
+.watermarkImage {
+  object-fit: contain;
+  /* Very slow, subtle pulse/breathing animation for the logo */
+  animation: pulseSoft 8s ease-in-out infinite;
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+/* ─── Central quote ──────────────────────────────────────────────────────── */
+.quote {
+  font-family: var(--font-display);
+  color: var(--color-text-primary);
+  text-align: center;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-tight);
+  font-weight: var(--weight-regular);
+  /* Bigger on mobile for that premium feel */
+  font-size: var(--text-3xl);
+  max-width: 18ch;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 2;
+
+  opacity: 0;
+  animation: blurResolve 2.5s ease-out 0.5s forwards,
+             breathingGlow 6s ease-in-out 3s infinite;
+}
+
+.brandMark {
+  position: absolute;
+  bottom: 2rem; /* adjusted for mobile */
+  left: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-muted);
+  z-index: 2;
+
+  opacity: 0;
+  animation: fadeInUp 1s ease-out 3s forwards;
+}
+
+.scrollIndicator {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-text-muted);
+  opacity: 0.6;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 200ms ease;
+
+  opacity: 0;
+  animation: fadeInUp 0.8s ease-out 4s forwards,
+             bobbing 2.5s ease-in-out 4.8s infinite;
+}
+
+.sentinel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}
+
+.noMotion {
+  animation: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+/* ─── Responsive typography ─────────────────────────────────────────────── */
+@media (min-width: 768px) {
+  .quote {
+    font-size: var(--text-4xl);
+    max-width: 20ch;
+  }
+  .brandMark {
+    bottom: 3rem;
+    left: 2rem;
+  }
+  .scrollIndicator {
+    bottom: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .quote {
+    font-size: var(--text-5xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quote,
+  .brandMark,
+  .scrollIndicator {
+    animation: none !important;
+    opacity: 1;
+    filter: none;
+    transform: translateX(-50%);
+  }
+
+  .brandMark {
+    transform: none;
+  }
+
+  .quote {
+    transform: none;
+  }
+}

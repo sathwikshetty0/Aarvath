@@ -1,0 +1,46 @@
+import Image from 'next/image';
+import type { FocusCardData } from '@/types';
+import styles from './FocusCard.module.css';
+
+interface FocusCardProps {
+  card: FocusCardData;
+  index: number;
+}
+
+export default function FocusCard({ card, index }: FocusCardProps) {
+  const formattedIndex = `0${index + 1}`;
+
+  return (
+    <article
+      className={styles.card}
+      tabIndex={0}
+      role="group"
+      aria-label={`${card.title} — ${card.status}`}
+    >
+      <div className={styles.imageWrapper}>
+        <Image 
+          src={card.visual} 
+          alt="" 
+          fill 
+          className={styles.image} 
+          sizes="(max-width: 768px) 288px, 320px"
+        />
+        <div className={styles.gradientOverlay} />
+      </div>
+
+      <div className={styles.content}>
+        <span
+          className={styles.statusTag}
+          aria-label={`Status: ${card.status}`}
+        >
+          {card.status}
+        </span>
+        
+        <div className={styles.titleWrapper}>
+          <span className={styles.index}>{formattedIndex}</span>
+          <h3 className={styles.title}>{card.title}</h3>
+        </div>
+      </div>
+    </article>
+  );
+}

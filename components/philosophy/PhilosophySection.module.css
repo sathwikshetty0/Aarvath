@@ -1,0 +1,117 @@
+/* PhilosophySection.module.css */
+
+.section {
+  width: 100%;
+  padding: var(--space-section-xl) 1.5rem 0;
+  overflow: hidden;
+  position: relative;
+  transition: background-color 0.1s ease-out; /* smooth the JS updates */
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Statement Wrapper ──────────────────────────────────────────────────── */
+.statementWrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: var(--space-section);
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  .statementWrapper {
+    margin-bottom: var(--space-section-lg);
+  }
+}
+
+.ambientGlow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.04) 0%, transparent 70%);
+  filter: blur(150px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  margin-bottom: 2rem;
+}
+
+.statement {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+  max-width: 20ch;
+}
+
+@media (min-width: 768px) {
+  .statement {
+    font-size: var(--text-6xl);
+  }
+}
+
+@media (min-width: 1024px) {
+  .statement {
+    font-size: var(--text-8xl);
+  }
+}
+
+/* ─── Scroll reveal ──────────────────────────────────────────────────────── */
+.inner:not(.innerReveal) {
+  opacity: 0;
+}
+
+.inner.innerReveal {
+  opacity: 1;
+  transition: opacity 800ms ease-out;
+}
+
+.inner:not(.innerReveal) .statement {
+  transform: translateY(30px);
+  filter: blur(15px);
+}
+
+.inner.innerReveal .statement {
+  transform: translateY(0);
+  filter: blur(0);
+  transition: transform 2s ease-out, filter 2s ease-out;
+}
+
+/* Reduced motion: skip transition entirely */
+@media (prefers-reduced-motion: reduce) {
+  .section {
+    transition: none !important;
+  }
+  
+  .inner {
+    animation: none;
+    opacity: 1 !important;
+    transition: none;
+  }
+
+  .statement {
+    animation: none;
+    transform: none !important;
+    filter: none !important;
+  }
+}

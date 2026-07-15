@@ -1,0 +1,45 @@
+{
+  "name": "app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "ts-node --project tsconfig.scripts.json scripts/validate-content.ts",
+    "dev": "next dev",
+    "prebuild": "ts-node --project tsconfig.scripts.json scripts/validate-content.ts",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest --run",
+    "test:ui": "vitest --ui",
+    "test:e2e": "playwright test",
+    "test:lighthouse": "lhci autorun"
+  },
+  "dependencies": {
+    "lucide-react": "^1.24.0",
+    "next": "14.2.35",
+    "react": "^18",
+    "react-dom": "^18"
+  },
+  "devDependencies": {
+    "@fast-check/vitest": "^0.4.1",
+    "@lhci/cli": "^0.14.0",
+    "@playwright/test": "^1.61.1",
+    "@types/jsdom": "^28.0.3",
+    "@types/module-alias": "^2.0.4",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@vitejs/plugin-react": "^6.0.3",
+    "@vitest/ui": "^4.1.10",
+    "fast-check": "^4.9.0",
+    "gray-matter": "^4.0.3",
+    "jsdom": "^29.1.1",
+    "module-alias": "^2.3.4",
+    "playwright": "^1.61.1",
+    "remark": "^15.0.1",
+    "remark-html": "^16.0.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5",
+    "vitest": "^4.1.10"
+  }
+}

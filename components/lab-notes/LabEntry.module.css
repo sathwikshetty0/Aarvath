@@ -1,0 +1,87 @@
+/* LabEntry.module.css */
+
+.entry {
+  background-color: transparent;
+  border-top: 1px solid var(--color-border);
+  padding: 1.25rem 0; /* Tighter on mobile */
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem; /* Tighter gap */
+  cursor: default;
+}
+
+@media (min-width: 768px) {
+  .entry {
+    padding: 2rem 0;
+    gap: 1rem;
+  }
+}
+
+/* Remove bottom border from last child to avoid double borders with whatever follows if any */
+.entry:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-accent);
+  letter-spacing: var(--tracking-mono);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg); /* Smaller on mobile */
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+  color: var(--color-text-primary);
+  transition: color 300ms ease;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: var(--text-2xl);
+  }
+}
+
+.entry:hover .title,
+.entry:focus-within .title {
+  color: var(--color-accent);
+}
+
+/* ─── Accordion Effect ──────────────────────────────────────────────────── */
+.bodyWrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 500ms ease-in-out;
+}
+
+.entry:hover .bodyWrapper,
+.entry:focus-within .bodyWrapper {
+  grid-template-rows: 1fr;
+}
+
+.entryBody {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--color-text-muted);
+  overflow: hidden;
+}
+
+/* Reduced motion override */
+@media (prefers-reduced-motion: reduce) {
+  .bodyWrapper {
+    transition: none !important;
+  }
+  
+  .title {
+    transition: none !important;
+  }
+}

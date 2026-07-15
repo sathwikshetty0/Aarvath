@@ -1,0 +1,14 @@
+/* ─── page.module.css ─────────────────────────────────────────────────────
+   Establishes the main content stacking context above AmbientBackground
+   (z-index: 0). All page sections compose inside .pageContent.
+
+   AmbientBackground is position:fixed with z-index:0 — this wrapper sits
+   at z-index:1 so sections naturally appear in front of the ambient layer.
+   ─────────────────────────────────────────────────────────────────────── */
+
+.pageContent {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100vh;
+}

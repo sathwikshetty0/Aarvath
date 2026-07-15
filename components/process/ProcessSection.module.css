@@ -1,0 +1,85 @@
+/* ProcessSection.module.css */
+
+.section {
+  width: 100%;
+  background-color: var(--color-bg-primary);
+  padding: var(--space-section) 0;
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding: var(--space-section-lg) 0;
+  }
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  padding: 0 1.5rem;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+  text-align: center;
+  margin-bottom: 6rem;
+}
+
+@media (min-width: 768px) {
+  .heading {
+    font-size: var(--text-4xl);
+    margin-bottom: 8rem;
+  }
+}
+
+.stagesContainer {
+  position: relative;
+  width: 100%;
+}
+
+/* ─── Center Trace Line ──────────────────────────────────────────────────── */
+.traceLineTrack {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20px; /* Mobile position */
+  width: 1px;
+  background-color: var(--color-border-subtle);
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+.traceLineFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(to bottom, var(--color-accent), transparent);
+  transition: height 0.1s out; /* smooth slightly */
+}
+
+@media (min-width: 768px) {
+  .traceLineTrack {
+    left: 50%;
+  }
+}
+
+.stages {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 2;
+  gap: 2.5rem; /* Tighter gap on mobile for easier scanning */
+}
+
+@media (min-width: 768px) {
+  .stages {
+    gap: 0;
+  }
+}

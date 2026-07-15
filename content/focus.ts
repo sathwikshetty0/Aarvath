@@ -1,0 +1,34 @@
+import type { FocusCardData } from '@/types';
+
+export const focusCards: FocusCardData[] = [
+  {
+    id: 'intelligent-systems',
+    title: 'Intelligent Systems',
+    status: 'Research',
+    visual: '/images/focus/intelligent-systems.png',
+  },
+  {
+    id: 'smart-devices',
+    title: 'Smart Devices',
+    status: 'Prototype',
+    visual: '/images/focus/smart-devices.png',
+  },
+  {
+    id: 'automation',
+    title: 'Automation',
+    status: 'Testing',
+    visual: '/images/focus/automation.png',
+  },
+  {
+    id: 'ai',
+    title: 'AI',
+    status: 'Research',
+    visual: '/images/focus/ai.png',
+  },
+  {
+    id: 'future-interfaces',
+    title: 'Future Interfaces',
+    status: 'Prototype',
+    visual: '/images/focus/future-interfaces.png',
+  },
+];

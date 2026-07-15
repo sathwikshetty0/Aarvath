@@ -1,0 +1,138 @@
+/* PersonCard.module.css */
+
+.card {
+  background-color: transparent;
+  border: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: row; /* Horizontal on mobile */
+  align-items: center;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+}
+
+/* ─── Photo wrapper ───────────────────────────────────────────────────────── */
+.photoWrapper {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  width: 100px; /* Small fixed width on mobile */
+  flex-shrink: 0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .photoWrapper {
+    width: 100%; /* Full width on desktop */
+  }
+}
+
+/* ─── Photo treatment ──────────────────────────────────────────────────────── */
+.photoTreatment {
+  filter: grayscale(100%) contrast(1.25) brightness(0.9); /* Heavy B&W */
+  transition: filter 700ms ease;
+  object-fit: cover;
+}
+
+.gradientOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 8, 10, 0.9) 0%, transparent 40%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.card:hover .photoTreatment,
+.card:focus-within .photoTreatment {
+  filter: grayscale(0%) contrast(1) brightness(1); /* Reveal color on hover */
+}
+
+/* ─── Card body ───────────────────────────────────────────────────────────── */
+.body {
+  padding: 0; /* Removed top padding for mobile */
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+@media (min-width: 768px) {
+  .body {
+    padding: 1.5rem 0 0 0;
+    gap: 0.5rem;
+  }
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--text-xl); /* Smaller on mobile */
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+  color: var(--color-text-primary);
+}
+
+@media (min-width: 768px) {
+  .name {
+    font-size: var(--text-2xl);
+  }
+}
+
+.role {
+  font-family: var(--font-mono);
+  font-size: 10px; /* Slightly smaller mono */
+  font-weight: var(--weight-regular);
+  color: var(--color-accent); /* Logic Blue */
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-mono); /* 0.15em */
+  margin-bottom: 0.25rem;
+}
+
+@media (min-width: 768px) {
+  .role {
+    font-size: 11px;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.education {
+  font-family: var(--font-body);
+  font-style: italic; /* italic as requested */
+  font-size: var(--text-sm); /* Smaller on mobile */
+  line-height: var(--leading-body);
+  color: var(--color-text-muted); /* System Grey */
+  margin-bottom: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .education {
+    font-size: var(--text-base);
+  }
+}
+
+.description {
+  font-family: var(--font-body);
+  font-size: var(--text-sm); /* Smaller on mobile */
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary); /* A bit brighter than muted */
+  display: none; /* Hide description line on mobile to keep it compact */
+}
+
+@media (min-width: 768px) {
+  .description {
+    font-size: var(--text-base);
+    display: block; /* Show on desktop */
+  }
+}
+
+/* ─── Reduced motion ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .photoTreatment {
+    transition: none !important;
+  }
+}
