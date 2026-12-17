@@ -2,6 +2,13 @@ import type { FocusCardData } from '@/types';
 
 export const focusCards: FocusCardData[] = [
   {
+    id: 'aerowave',
+    title: 'AeroWave',
+    status: 'Prototype',
+    visual: '/images/focus/aerowave.png',
+    href: '/aerowave/',
+  },
+  {
     id: 'intelligent-systems',
     title: 'Intelligent Systems',
     status: 'Research',

@@ -13,7 +13,7 @@ export default function FocusCard({ card, index }: FocusCardProps) {
   return (
     <article
       className={styles.card}
-      tabIndex={0}
+      tabIndex={card.href ? undefined : 0}
       role="group"
       aria-label={`${card.title} — ${card.status}`}
     >
@@ -38,7 +38,9 @@ export default function FocusCard({ card, index }: FocusCardProps) {
         
         <div className={styles.titleWrapper}>
           <span className={styles.index}>{formattedIndex}</span>
-          <h3 className={styles.title}>{card.title}</h3>
+          <h3 className={styles.title}>{card.href ? (
+            <a className={styles.link} href={card.href}>{card.title} &#8599;</a>
+          ) : card.title}</h3>
         </div>
       </div>
     </article>

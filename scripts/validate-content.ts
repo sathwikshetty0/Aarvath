@@ -2,7 +2,7 @@
  * Build-time content validation script.
  *
  * Validates all content data files and the Lab Notes loader against their
- * schemas. Asserts exactly 5 Process stages and 5 Focus cards.
+ * schemas. Asserts exactly 5 Process stages and 6 Focus cards.
  * Exits with code 1 (and a descriptive message) on any failure.
  *
  * Run via: ts-node --project tsconfig.scripts.json scripts/validate-content.ts
@@ -99,10 +99,11 @@ if (focusCards !== null) {
   if (!Array.isArray(focusCards)) {
     fail('content/focus.ts: "focusCards" must be an array.');
   }
-  if (focusCards.length !== 5) {
-    fail(`content/focus.ts: expected exactly 5 focus cards, found ${focusCards.length}.`);
+  if (focusCards.length !== 6) {
+    fail(`content/focus.ts: expected exactly 6 focus cards, found ${focusCards.length}.`);
   }
   const expectedFocusTitles = [
+    'AeroWave',
     'Intelligent Systems',
     'Smart Devices',
     'Automation',
@@ -125,7 +126,7 @@ if (focusCards !== null) {
     }
     if (!card.visual) fail(`Focus card "${card.title}" is missing "visual" path.`);
   }
-  pass('Focus cards: 5 cards present, all statuses valid (Research | Prototype | Testing).');
+  pass('Focus cards: 6 cards present, all statuses valid (Research | Prototype | Testing).');
 }
 
 // People / team members

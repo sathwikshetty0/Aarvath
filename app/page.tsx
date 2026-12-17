@@ -14,7 +14,7 @@ import styles from './page.module.css';
 
 const NAV_LINKS = [
   { label: 'Process', href: '#process' },
-  { label: 'Coming Soon', href: '#coming-soon' },
+  { label: 'Projects', href: '#coming-soon' },
   { label: 'People', href: '#people' },
   { label: 'Lab Notes', href: '#lab-notes' },
   { label: 'Contact', href: '#contact' },

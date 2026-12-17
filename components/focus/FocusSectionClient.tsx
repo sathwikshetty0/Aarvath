@@ -20,8 +20,8 @@ export default function FocusSectionClient({ cards }: FocusSectionClientProps) {
     >
       <div className={styles.inner}>
         <div className={styles.header}>
-          <h2 className={styles.heading}>Coming Soon</h2>
-          <p className={styles.subtitle}>— not yet ready to show</p>
+          <h2 className={styles.heading}>Projects</h2>
+          <p className={styles.subtitle}>Prototypes and ongoing research</p>
         </div>
 
         <div className={`${styles.scrollContainer} hide-scrollbar`}>
