@@ -35,7 +35,7 @@ Object.defineProperty(window, 'matchMedia', {
 // ── Standard five nav links ─────────────────────────────────────────────────
 const STANDARD_LINKS = [
   { label: 'Process',     href: '#process' },
-  { label: 'Coming Soon', href: '#coming-soon' },
+  { label: 'Projects', href: '#coming-soon' },
   { label: 'People',      href: '#people' },
   { label: 'Lab Notes',   href: '#lab-notes' },
   { label: 'Contact',     href: '#contact' },
@@ -101,7 +101,7 @@ describe('Nav — link count and structure (task 5.2)', () => {
     const nav = container.querySelector('nav');
     const labels = Array.from(nav!.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(labels).toContain('Process');
-    expect(labels).toContain('Coming Soon');
+    expect(labels).toContain('Projects');
     expect(labels).toContain('People');
     expect(labels).toContain('Lab Notes');
     expect(labels).toContain('Contact');
@@ -117,20 +117,15 @@ describe('Nav — link count and structure (task 5.2)', () => {
     expect(hrefs).toContain('#contact');
   });
 
-  it('renders a button with an aria-expanded attribute (hamburger)', () => {
-    // The hamburger is inside <nav>
-    const nav = container.querySelector('nav');
-    const hamburger = nav!.querySelector('button[aria-expanded]');
-    expect(hamburger).not.toBeNull();
-    // aria-expanded should be a boolean string ("true" or "false")
-    const expanded = hamburger!.getAttribute('aria-expanded');
-    expect(['true', 'false']).toContain(expanded);
+  it('exposes every destination directly in the navigation list', () => {
+    const links = container.querySelectorAll('nav ul > li > a[href]');
+    expect(links).toHaveLength(5);
   });
 
-  it('hamburger button has aria-label for accessibility', () => {
-    const nav = container.querySelector('nav');
-    const hamburger = nav!.querySelector('button[aria-expanded]');
-    expect(hamburger!.getAttribute('aria-label')).not.toBeNull();
+  it('provides an accessible name for each link', () => {
+    for (const link of Array.from(container.querySelectorAll('nav a'))) {
+      expect(link.textContent?.trim()).toBeTruthy();
+    }
   });
 
   it('nav has aria-label="Main navigation"', () => {

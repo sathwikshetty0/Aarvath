@@ -44,7 +44,7 @@
   opacity: 0.3;
   filter: blur(4px);
   transform: scale(1.05);
-  transition: opacity 700ms ease-out, filter 700ms ease-out, transform 700ms ease-out;
+  transition: opacity 300ms ease-out, filter 300ms ease-out, transform 300ms ease-out;
 }
 
 .gradientOverlay {

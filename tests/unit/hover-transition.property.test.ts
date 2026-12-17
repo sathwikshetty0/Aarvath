@@ -62,7 +62,7 @@ function extractTransitionDurations(css: string): number[] {
     const value = m[1];
     // For each comma-separated segment, grab the first time value
     for (const segment of value.split(',')) {
-      const timeValues = [...segment.matchAll(/(\d+(?:\.\d+)?)(ms|s)\b/gi)];
+      const timeValues = Array.from(segment.matchAll(/(\d+(?:\.\d+)?)(ms|s)\b/gi));
       if (timeValues.length >= 1) {
         results.push(parseCssTime(timeValues[0][1], timeValues[0][2]));
       }
@@ -91,7 +91,7 @@ function extractTransitionDelays(css: string): number[] {
   while ((m = shorthandRe.exec(css)) !== null) {
     const value = m[1];
     for (const segment of value.split(',')) {
-      const timeValues = [...segment.matchAll(/(\d+(?:\.\d+)?)(ms|s)\b/gi)];
+      const timeValues = Array.from(segment.matchAll(/(\d+(?:\.\d+)?)(ms|s)\b/gi));
       if (timeValues.length >= 2) {
         // Second time token is the delay
         results.push(parseCssTime(timeValues[1][1], timeValues[1][2]));
@@ -110,7 +110,7 @@ function parseCssTime(amount: string, unit: string): number {
 
 /** Parses a comma-separated list of CSS time values into an array of ms numbers. */
 function parseCssTimeList(list: string): number[] {
-  return [...list.matchAll(/(\d+(?:\.\d+)?)(ms|s)\b/gi)].map(([, amt, unit]) =>
+  return Array.from(list.matchAll(/(\d+(?:\.\d+)?)(ms|s)\b/gi)).map(([, amt, unit]) =>
     parseCssTime(amt, unit)
   );
 }

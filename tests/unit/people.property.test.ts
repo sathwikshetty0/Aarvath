@@ -12,7 +12,8 @@ const partialMemberArb = fc.record(
     id: nonEmptyStr,
     name: nonEmptyStr,
     role: nonEmptyStr,
-    curiosity: nonEmptyStr,
+    education: nonEmptyStr,
+    description: nonEmptyStr,
     photo: nonEmptyStr,
   },
   { requiredKeys: [] }
@@ -23,7 +24,8 @@ function isFullyValid(m: Record<string, unknown>): boolean {
     typeof m.id === 'string' && m.id.trim().length > 0 &&
     typeof m.name === 'string' && m.name.trim().length > 0 &&
     typeof m.role === 'string' && m.role.trim().length > 0 &&
-    typeof m.curiosity === 'string' && m.curiosity.trim().length > 0 &&
+    typeof m.education === 'string' && m.education.trim().length > 0 &&
+    typeof m.description === 'string' && m.description.trim().length > 0 &&
     typeof m.photo === 'string' && m.photo.trim().length > 0
   );
 }
@@ -46,7 +48,8 @@ describe('Property 8: Invalid Team Member Records Are Excluded From Output', () 
         expect(member.id.trim().length).toBeGreaterThan(0);
         expect(member.name.trim().length).toBeGreaterThan(0);
         expect(member.role.trim().length).toBeGreaterThan(0);
-        expect(member.curiosity.trim().length).toBeGreaterThan(0);
+        expect(member.education.trim().length).toBeGreaterThan(0);
+        expect(member.description.trim().length).toBeGreaterThan(0);
         expect(member.photo.trim().length).toBeGreaterThan(0);
       }
     }
@@ -54,10 +57,10 @@ describe('Property 8: Invalid Team Member Records Are Excluded From Output', () 
 
   it('records with any missing field are excluded', () => {
     const records = [
-      { id: '1', name: 'Alice', role: 'Eng', curiosity: 'stuff', photo: '/img.webp' }, // valid
-      { id: '2', name: 'Bob', role: 'Design', curiosity: 'art' }, // missing photo
-      { id: '3', name: '', role: 'PM', curiosity: 'planning', photo: '/img2.webp' }, // empty name
-      { id: '4', name: 'Carol', role: 'QA', curiosity: 'bugs', photo: '/img3.webp' }, // valid
+      { id: '1', name: 'Alice', role: 'Eng', education: 'Engineering', description: 'stuff', photo: '/img.webp' }, // valid
+      { id: '2', name: 'Bob', role: 'Design', education: 'Engineering', description: 'art' }, // missing photo
+      { id: '3', name: '', role: 'PM', education: 'Engineering', description: 'planning', photo: '/img2.webp' }, // empty name
+      { id: '4', name: 'Carol', role: 'QA', education: 'Engineering', description: 'bugs', photo: '/img3.webp' }, // valid
     ];
     const result = filterValidMembers(records);
     expect(result.length).toBe(2);

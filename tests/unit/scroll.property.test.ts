@@ -82,21 +82,22 @@ describe('Property 2: Nav Visibility Matches Scroll Position', () => {
     const { getLastCallback } = installMockIntersectionObserver();
 
     const { createOpeningSentinel } = await import('../../lib/scroll');
-    let state: ScrollState | null = null;
+    const states: ScrollState[] = [];
     const sentinel = document.createElement('div');
     document.body.appendChild(sentinel);
 
-    createOpeningSentinel(sentinel, (s) => { state = s; });
+    const observer = createOpeningSentinel(sentinel, (s) => states.push(s));
 
     const callback = getLastCallback()!;
 
     // Opening section scrolled above viewport: not intersecting → nav visible
     callback([{ isIntersecting: false }]);
-    expect(state?.openingBottomAboveViewport).toBe(true);
+    expect(states.at(-1)?.openingBottomAboveViewport).toBe(true);
 
     // Opening section visible: intersecting → nav hidden
     callback([{ isIntersecting: true }]);
-    expect(state?.openingBottomAboveViewport).toBe(false);
+    expect(states.at(-1)?.openingBottomAboveViewport).toBe(false);
+    observer.disconnect();
 
     document.body.removeChild(sentinel);
   });

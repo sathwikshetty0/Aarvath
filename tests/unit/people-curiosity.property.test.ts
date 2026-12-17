@@ -1,65 +1,69 @@
-// Feature: aravath-mobitech-website, Property 6: Team Member Curiosity Lines Respect Character Limit
+// Feature: aravath-mobitech-website, Property 6: Team Member Description Lines Respect Character Limit
 import { describe, expect } from 'vitest';
 import { it, fc } from '@fast-check/vitest';
 import { people } from '../../content/people';
-import { filterValidMembers, CURIOSITY_MAX_LENGTH } from '../../lib/people';
+import { filterValidMembers, DESCRIPTION_MAX_LENGTH } from '../../lib/people';
 
 /**
  * Validates: Requirements 5.1
  *
- * Property 6: Team Member Curiosity Lines Respect Character Limit
+ * Property 6: Team Member Description Lines Respect Character Limit
  *
- * The curiosity field must be at most 160 characters. filterValidMembers
- * must exclude records whose curiosity exceeds this limit and include those
+ * The description field must be at most 250 characters. filterValidMembers
+ * must exclude records whose description exceeds this limit and include those
  * that are within it (given all other required fields are present and valid).
  */
 
-describe('Property 6: Team Member Curiosity Lines Respect Character Limit', () => {
-  // ── Property-based test: filterValidMembers excludes over-limit curiosity ──
-  // Use fc.string({ maxLength: 300 }) to produce strings up to 2× the limit.
-  // Records with curiosity.length > 160 must be excluded by filterValidMembers.
-  // Records with curiosity.length <= 160 and non-empty must be included.
-  it.prop([fc.string({ maxLength: 300 })])(
-    'filterValidMembers excludes records with curiosity.length > 160 and includes those ≤ 160',
-    (curiosity) => {
-      // Build a minimal valid record with only curiosity varying
+describe('Property 6: Team Member Description Lines Respect Character Limit', () => {
+  // ── Property-based test: filterValidMembers excludes over-limit description ──
+  // Use fc.string({ maxLength: 500 }) to produce strings up to 2× the limit.
+  // Records with description.length > 250 must be excluded by filterValidMembers.
+  // Records with description.length <= 250 and non-empty must be included.
+  it.prop([fc.oneof(
+    fc.string({ maxLength: 500 }),
+    fc.constantFrom('', ' ', 'x'.repeat(250), 'x'.repeat(251))
+  )])(
+    'filterValidMembers excludes records with description.length > 250 and includes those ≤ 250',
+    (description) => {
+      // Build a minimal valid record with only description varying
       const record = {
         id: 'test-member',
         name: 'Test Name',
         role: 'Engineer',
-        curiosity,
+        education: 'Engineering',
+        description,
         photo: '/images/people/test.webp',
       };
 
       const result = filterValidMembers([record]);
 
-      if (curiosity.length <= CURIOSITY_MAX_LENGTH && curiosity.trim().length > 0) {
-        // Valid curiosity — record should pass through
+      if (description.length <= DESCRIPTION_MAX_LENGTH && description.trim().length > 0) {
+        // Valid description — record should pass through
         expect(result).toHaveLength(1);
-        expect(result[0].curiosity).toBe(curiosity);
+        expect(result[0].description).toBe(description);
       } else {
-        // Over-limit or blank curiosity — record must be excluded
+        // Over-limit or blank description — record must be excluded
         expect(result).toHaveLength(0);
       }
     }
   );
 
   // ── Content data assertion ─────────────────────────────────────────────────
-  // Every record in content/people.ts must satisfy the 160-char limit so that
+  // Every record in content/people.ts must satisfy the 250-char limit so that
   // filterValidMembers passes them all through (Requirement 5.1).
-  it('all entries in content/people.ts have curiosity.length ≤ 160', () => {
+  it('all entries in content/people.ts have description.length ≤ 250', () => {
     for (const member of people) {
-      if (member.curiosity !== undefined) {
+      if (member.description !== undefined) {
         expect(
-          member.curiosity.length,
-          `Member "${member.name ?? member.id}" curiosity exceeds 160 chars (${member.curiosity.length})`
-        ).toBeLessThanOrEqual(CURIOSITY_MAX_LENGTH);
+          member.description.length,
+          `Member "${member.name ?? member.id}" description exceeds 250 chars (${member.description.length})`
+        ).toBeLessThanOrEqual(DESCRIPTION_MAX_LENGTH);
       }
     }
   });
 
   // ── Constant sanity check ─────────────────────────────────────────────────
-  it('CURIOSITY_MAX_LENGTH constant equals 160', () => {
-    expect(CURIOSITY_MAX_LENGTH).toBe(160);
+  it('DESCRIPTION_MAX_LENGTH constant equals 250', () => {
+    expect(DESCRIPTION_MAX_LENGTH).toBe(250);
   });
 });

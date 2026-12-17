@@ -17,7 +17,7 @@ function simulateLoad(raws: unknown[]): LabEntry[] {
 const validRawArb = fc.record({
   slug: fc.stringMatching(/^[a-z][a-z0-9-]{0,49}$/),
   date: fc
-    .date({ min: new Date('2020-01-01'), max: new Date('2030-12-31') })
+    .date({ noInvalidDate: true, min: new Date('2020-01-01'), max: new Date('2030-12-31') })
     .map((d) => d.toISOString().slice(0, 10)),
   title: fc.string({ minLength: 1, maxLength: 100 }),
   body: fc.lorem({ maxCount: 30 }).filter((s) => {

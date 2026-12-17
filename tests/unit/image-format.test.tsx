@@ -67,21 +67,24 @@ vi.mock('@/content/people', () => ({
       id: 'member-1',
       name: 'Alex Rivera',
       role: 'Founder & Systems Engineer',
-      curiosity: 'Fascinated by the gap between what hardware can do and what software dares to ask of it.',
+      education: 'Engineering',
+      description: 'Fascinated by the gap between what hardware can do and what software dares to ask of it.',
       photo: '/images/people/member-1.webp',
     },
     {
       id: 'member-2',
       name: 'Priya Nair',
       role: 'Embedded Software Engineer',
-      curiosity: 'Obsessed with writing firmware that fits in 32KB but still feels surprisingly smart.',
+      education: 'Engineering',
+      description: 'Obsessed with writing firmware that fits in 32KB but still feels surprisingly smart.',
       photo: '/images/people/member-2.webp',
     },
     {
       id: 'member-3',
       name: 'Jordan Kim',
       role: 'Product & Interaction Designer',
-      curiosity: "Believes the best interface is one you forget you're using within the first ten seconds.",
+      education: 'Engineering',
+      description: "Believes the best interface is one you forget you're using within the first ten seconds.",
       photo: '/images/people/member-3.avif',  // AVIF variant to exercise that branch
     },
   ],
@@ -258,7 +261,8 @@ describe('Property 16: Images Are Served in WebP or AVIF and Lazy-Loaded', () =>
       id: 'test-member',
       name: 'Test Person',
       role: 'Engineer',
-      curiosity: 'Enjoys testing.',
+      education: 'Engineering',
+      description: 'Enjoys testing.',
       photo: '/images/people/test.webp',
     };
 
@@ -288,7 +292,8 @@ describe('Property 16: Images Are Served in WebP or AVIF and Lazy-Loaded', () =>
       id: 'test-member',
       name: 'Test Person',
       role: 'Engineer',
-      curiosity: 'Enjoys testing.',
+      education: 'Engineering',
+      description: 'Enjoys testing.',
       photo: '/images/people/test.avif',
     };
 

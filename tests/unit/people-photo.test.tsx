@@ -1,6 +1,7 @@
 // Feature: aravath-mobitech-website, Property 7: Photo Treatment Class Applied Uniformly
 // Unit test for task 8.3 — Validates: Requirements 5.2
 
+import styles from '@/components/people/PersonCard.module.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
@@ -43,7 +44,7 @@ vi.mock('@/components/people/PersonCard.module.css', () => ({
 
 // ── content/people mock ──────────────────────────────────────────────────────
 // Provide a mix of valid and invalid records to test that:
-//   - Valid members render with photo--treatment class
+//   - Valid members render with photoTreatment class
 //   - Invalid (incomplete) members are filtered out and produce no <img>
 vi.mock('@/content/people', () => ({
   people: [
@@ -52,14 +53,16 @@ vi.mock('@/content/people', () => ({
       id: 'p1',
       name: 'Alice Example',
       role: 'Engineer',
-      curiosity: 'Curious about compilers.',
+      education: 'Engineering',
+      description: 'Curious about compilers.',
       photo: '/images/people/alice.webp',
     },
     // invalid — missing name
     {
       id: 'p2',
       role: 'Designer',
-      curiosity: 'Loves typography.',
+      education: 'Engineering',
+      description: 'Loves typography.',
       photo: '/images/people/bob.webp',
     },
     // valid
@@ -67,7 +70,8 @@ vi.mock('@/content/people', () => ({
       id: 'p3',
       name: 'Carol Test',
       role: 'Researcher',
-      curiosity: 'Thinks about systems.',
+      education: 'Engineering',
+      description: 'Thinks about systems.',
       photo: '/images/people/carol.webp',
     },
     // invalid — missing photo
@@ -75,14 +79,16 @@ vi.mock('@/content/people', () => ({
       id: 'p4',
       name: 'Dave Incomplete',
       role: 'Manager',
-      curiosity: 'Enjoys logistics.',
+      education: 'Engineering',
+      description: 'Enjoys logistics.',
     },
-    // invalid — empty curiosity
+    // invalid — empty description
     {
       id: 'p5',
       name: 'Eve Empty',
       role: 'Scientist',
-      curiosity: '',
+      education: 'Engineering',
+      description: '',
       photo: '/images/people/eve.webp',
     },
   ],
@@ -138,33 +144,33 @@ describe('PeopleSection — photo treatment class uniformity (Property 7)', () =
 
   it('renders only the valid team members (filters out incomplete records)', async () => {
     ({ container, cleanup } = await renderPeopleSection());
-    // 2 valid out of 5 (p2 missing name, p4 missing photo, p5 empty curiosity)
+    // 2 valid out of 5 (p2 missing name, p4 missing photo, p5 empty description)
     const imgs = container.querySelectorAll('img');
     expect(imgs).toHaveLength(2);
   });
 
-  it('every <img> in the output has the photo--treatment class', async () => {
+  it('every <img> in the output has the photoTreatment class', async () => {
     ({ container, cleanup } = await renderPeopleSection());
     const imgs = container.querySelectorAll('img');
     // Guard: ensure there is at least one image to test
     expect(imgs.length).toBeGreaterThan(0);
 
     for (const img of Array.from(imgs)) {
-      expect(img.classList.contains('photo--treatment')).toBe(true);
+      expect(img.classList.contains(styles.photoTreatment)).toBe(true);
     }
   });
 
-  it('no <img> lacks the photo--treatment class', async () => {
+  it('no <img> lacks the photoTreatment class', async () => {
     ({ container, cleanup } = await renderPeopleSection());
     const imgs = container.querySelectorAll('img');
 
     const imgsMissingClass = Array.from(imgs).filter(
-      (img) => !img.classList.contains('photo--treatment')
+      (img) => !img.classList.contains(styles.photoTreatment)
     );
     expect(imgsMissingClass).toHaveLength(0);
   });
 
-  it('photo--treatment is the class assigned to every photo element', async () => {
+  it('photoTreatment is the class assigned to every photo element', async () => {
     ({ container, cleanup } = await renderPeopleSection());
     const imgs = container.querySelectorAll('img');
 
@@ -173,9 +179,9 @@ describe('PeopleSection — photo treatment class uniformity (Property 7)', () =
       Array.from(img.classList)
     );
 
-    // Every img must have photo--treatment in its class list
+    // Every img must have photoTreatment in its class list
     for (const classList of allClasses) {
-      expect(classList).toContain('photo--treatment');
+      expect(classList).toContain(styles.photoTreatment);
     }
   });
 });

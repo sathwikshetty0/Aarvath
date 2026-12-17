@@ -26,8 +26,8 @@ describe('Property 18: Display Text Colour Contrast Ratio Meets WCAG AA Large Te
   // -------------------------------------------------------------------------
   // Property test: any background with HSL lightness ≤ 15% passes WCAG AA large text
   // -------------------------------------------------------------------------
-  itProp(
-    [fc.record({ l: fc.integer({ min: 0, max: 15 }) })],
+  itProp.prop(
+    [fc.record({ l: fc.integer({ min: 0, max: 15 }) })])(
     'wcagContrastRatio ≥ 3.0 for H1/H2 display colour over any background with L ∈ [0%, 15%]',
     ({ l }) => {
       const bg = `hsl(220, 20%, ${l}%)`;

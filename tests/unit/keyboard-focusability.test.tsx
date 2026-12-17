@@ -41,7 +41,7 @@ beforeAll(() => {
 // ── Standard five nav links ──────────────────────────────────────────────────
 const STANDARD_LINKS = [
   { label: 'Process',     href: '#process' },
-  { label: 'Coming Soon', href: '#coming-soon' },
+  { label: 'Projects', href: '#coming-soon' },
   { label: 'People',      href: '#people' },
   { label: 'Lab Notes',   href: '#lab-notes' },
   { label: 'Contact',     href: '#contact' },
@@ -94,32 +94,28 @@ describe('Nav — keyboard focusability (Property 19)', () => {
     }
   });
 
-  it('no <button> element in Nav has a negative tabIndex', async () => {
+  it('allows keyboard focus on each destination in order', async () => {
     const { default: Nav } = await import('@/components/nav/Nav');
     ({ container, cleanup } = await renderComponent(
       React.createElement(Nav, { links: STANDARD_LINKS, visible: true })
     ));
-
-    const buttons = Array.from(container.querySelectorAll('button'));
-    // The hamburger button must be present and reachable
-    expect(buttons.length).toBeGreaterThan(0);
-
-    for (const button of buttons) {
-      expect(button.tabIndex).toBeGreaterThanOrEqual(0);
+    const links = Array.from(container.querySelectorAll('nav a'));
+    expect(links.map(link => link.textContent)).toEqual(STANDARD_LINKS.map(link => link.label));
+    for (const link of links) {
+      (link as HTMLElement).focus();
+      expect(document.activeElement).toBe(link);
     }
   });
 
-  it('hamburger button has aria-expanded attribute (keyboard-accessible toggle)', async () => {
-    const { default: Nav } = await import('@/components/nav/Nav');
+  it('provides one native tab stop for the AeroWave project', async () => {
+    const { default: FocusCard } = await import('@/components/focus/FocusCard');
+    const { focusCards } = await import('@/content/focus');
+    const card = focusCards.find(item => item.id === 'aerowave')!;
     ({ container, cleanup } = await renderComponent(
-      React.createElement(Nav, { links: STANDARD_LINKS, visible: true })
+      React.createElement(FocusCard, { card, index: 0 })
     ));
-
-    const hamburger = container.querySelector('button[aria-expanded]');
-    expect(hamburger).not.toBeNull();
-
-    const expanded = hamburger!.getAttribute('aria-expanded');
-    expect(['true', 'false']).toContain(expanded);
+    expect(container.querySelectorAll('a, button, [tabindex]')).toHaveLength(1);
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('/aerowave/');
   });
 
   it('all Nav <a> elements have an href (making them natively focusable)', async () => {
@@ -173,7 +169,7 @@ describe('FocusCard — keyboard focusability (Property 19)', () => {
     };
 
     ({ container, cleanup } = await renderComponent(
-      React.createElement(FocusCard, { card })
+      React.createElement(FocusCard, { card, index: 0 })
     ));
 
     // FocusCard uses <article tabIndex={0}> — must be ≥ 0
@@ -193,7 +189,7 @@ describe('FocusCard — keyboard focusability (Property 19)', () => {
     };
 
     ({ container, cleanup } = await renderComponent(
-      React.createElement(FocusCard, { card })
+      React.createElement(FocusCard, { card, index: 0 })
     ));
 
     const article = container.querySelector('article');
@@ -213,7 +209,7 @@ describe('FocusCard — keyboard focusability (Property 19)', () => {
     };
 
     ({ container, cleanup } = await renderComponent(
-      React.createElement(FocusCard, { card })
+      React.createElement(FocusCard, { card, index: 0 })
     ));
 
     const article = container.querySelector('article');
@@ -234,7 +230,7 @@ describe('FocusCard — keyboard focusability (Property 19)', () => {
     };
 
     ({ container, cleanup } = await renderComponent(
-      React.createElement(FocusCard, { card })
+      React.createElement(FocusCard, { card, index: 0 })
     ));
 
     const interactive = Array.from(container.querySelectorAll('a, button, [tabindex]'));
@@ -270,7 +266,7 @@ describe('Combined Nav + FocusCard — no negative tabIndex anywhere (Property 1
     ({ container, cleanup } = await renderComponent(
       React.createElement(React.Fragment, null,
         React.createElement(Nav, { links: STANDARD_LINKS, visible: true }),
-        React.createElement(FocusCard, { card })
+        React.createElement(FocusCard, { card, index: 0 })
       )
     ));
 
@@ -279,8 +275,8 @@ describe('Combined Nav + FocusCard — no negative tabIndex anywhere (Property 1
       container.querySelectorAll('a, button, [tabindex]')
     );
 
-    // Must have found at least the 5 Nav links + hamburger + FocusCard article
-    expect(interactive.length).toBeGreaterThanOrEqual(7);
+    // Must have found at least the Nav links and one FocusCard article
+    expect(interactive.length).toBe(STANDARD_LINKS.length + 1);
 
     for (const el of interactive) {
       expect((el as HTMLElement).tabIndex).toBeGreaterThanOrEqual(0);

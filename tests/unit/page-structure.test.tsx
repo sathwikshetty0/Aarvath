@@ -108,14 +108,16 @@ vi.mock('@/content/people', () => ({
       id: 'p1',
       name: 'Alice Tester',
       role: 'Engineer',
-      curiosity: 'Loves hardware-software boundaries.',
+      education: 'Engineering',
+      description: 'Loves hardware-software boundaries.',
       photo: '/images/people/alice.webp',
     },
     {
       id: 'p2',
       name: 'Bob Coder',
       role: 'Researcher',
-      curiosity: 'Fascinated by embedded constraints.',
+      education: 'Engineering',
+      description: 'Fascinated by embedded constraints.',
       photo: '/images/people/bob.webp',
     },
   ],
@@ -292,7 +294,7 @@ describe('OpeningSection — no forbidden elements (Requirements 1.6, 11.6)', ()
     expect(brandLogoImgs.length).toBe(0);
   });
 
-  it('contains no hero <img> at all (no hero image or logo image)', async () => {
+  it('uses only the decorative Aarvath shield in the opening', async () => {
     const { default: OpeningSection } = await import('@/components/opening/OpeningSection');
     ({ container, cleanup } = await renderComponent(
       React.createElement(OpeningSection, { isScrolled: false })
@@ -300,7 +302,10 @@ describe('OpeningSection — no forbidden elements (Requirements 1.6, 11.6)', ()
 
     // Requirement 1.6: no logo wall, hero image, email signup form, or CTA button
     const imgs = container.querySelectorAll('img');
-    expect(imgs.length).toBe(0);
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0].getAttribute('src')).toContain('shield-logo.png');
+    expect(imgs[0].getAttribute('alt')).toBe('');
+    expect(imgs[0].closest('[aria-hidden="true"]')).not.toBeNull();
   });
 });
 
@@ -309,7 +314,7 @@ describe('OpeningSection — no forbidden elements (Requirements 1.6, 11.6)', ()
 // ═════════════════════════════════════════════════════════════════════════════
 const STANDARD_LINKS = [
   { label: 'Process',     href: '#process' },
-  { label: 'Coming Soon', href: '#coming-soon' },
+  { label: 'Projects', href: '#coming-soon' },
   { label: 'People',      href: '#people' },
   { label: 'Lab Notes',   href: '#lab-notes' },
   { label: 'Contact',     href: '#contact' },
