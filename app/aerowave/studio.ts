@@ -1,4 +1,5 @@
 ﻿import * as T from 'three';
+import { productPixelRatio } from '@/lib/product-resolution';
 import {
   GLTFLoader,
   type GLTF,
@@ -177,10 +178,10 @@ function run(root: HTMLElement, renderer: T.WebGLRenderer, asset: GLTF) {
   function resize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
-    renderer.setPixelRatio(
-      Math.min(devicePixelRatio, width < 760 ? 1.25 : 1.65),
+    if (!width || !height) return;
+    renderer.setDrawingBufferSize(
+      width, height, productPixelRatio(width, height, 1.65),
     );
-    renderer.setSize(width, height, false);
     camera.aspect = width / height;
     request();
   }

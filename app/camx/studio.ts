@@ -1,4 +1,5 @@
 ﻿import * as T from 'three';
+import { productPixelRatio } from '@/lib/product-resolution';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { city } from './city';
@@ -32,9 +33,6 @@ export async function studio(
     antialias: true,
   });
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.setPixelRatio(
-    Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2),
-  );
   const world = new T.Scene(),
     cam = new T.PerspectiveCamera(27, 1, 0.0002, 6),
     env = new T.Scene();
@@ -150,7 +148,7 @@ export async function studio(
       h = canvas.clientHeight;
     if (!w || !h) return;
     if (width !== w || height !== h) {
-      renderer.setSize(w, h, false);
+      renderer.setDrawingBufferSize(w, h, productPixelRatio(w, h, 2));
       width = w;
       height = h;
       last = '';
