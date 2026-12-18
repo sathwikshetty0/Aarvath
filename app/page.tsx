@@ -12,6 +12,11 @@ import NavScrollWrapper from '@/components/nav/NavScrollWrapper';
 import CustomCursor from '@/components/ambient/CustomCursor';
 import styles from './page.module.css';
 
+import PageSchema from '@/components/PageSchema';
+import { pageMetadata } from '@/lib/metadata';
+
+export const metadata = pageMetadata('aarvath');
+
 const NAV_LINKS = [
   { label: 'Process', href: '#process' },
   { label: 'Projects', href: '#coming-soon' },
@@ -30,6 +35,7 @@ export default function Home() {
       <NavScrollWrapper links={NAV_LINKS} />
 
       <main className={styles.pageContent}>
+        <PageSchema page="aarvath" />
         <OpeningSection isScrolled={false} />
         <ProcessSection />
         <FocusSection />

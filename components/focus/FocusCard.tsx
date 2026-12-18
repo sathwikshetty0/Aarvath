@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import type { FocusCardData } from '@/types';
 import styles from './FocusCard.module.css';
@@ -39,7 +40,7 @@ export default function FocusCard({ card, index }: FocusCardProps) {
         <div className={styles.titleWrapper}>
           <span className={styles.index}>{formattedIndex}</span>
           <h3 className={styles.title}>{card.href ? (
-            <a className={styles.link} href={card.href}>{card.title} &#8599;</a>
+            <a className={styles.link} href={card.href}>{card.title}<ArrowUpRight className={styles.linkIcon} aria-hidden="true" strokeWidth={1.6} /></a>
           ) : card.title}</h3>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import Experience from './Experience';
 import manthan from '@/aerowave/achievement2.png';
@@ -7,11 +8,10 @@ import prajavani from '@/aerowave/achievement4.png';
 import support from '@/aerowave/rto_support.png';
 import s from './page.module.css';
 
-export const metadata = {
-  title: 'AeroWave | Aarvath Mobhitech Pvt. Ltd.',
-  description:
-    'A smart helmet prototype that turns road sounds into directional vibrations for deaf riders.',
-};
+import PageSchema from '@/components/PageSchema';
+import { pageMetadata } from '@/lib/metadata';
+
+export const metadata = pageMetadata('aerowave');
 
 const milestones = [
   ['FKCCI Manthan 2024', 'Runner-up', manthan],
@@ -24,6 +24,7 @@ const milestones = [
 export default function AeroWave() {
   return (
     <main className={s.page}>
+        <PageSchema page="aerowave" />
       <Experience />
       <div className={s.after}>
         <section id="overview">
@@ -52,7 +53,7 @@ export default function AeroWave() {
             <a className={s.row} key={name} href={photo.src}>
               <Image src={photo} alt="" className={s.preview} />
               <strong>{name}</strong>
-              <span>{detail}</span> ↗
+              <span>{detail}</span> <ArrowUpRight size="1em" aria-hidden="true" />
             </a>
           ))}
           <p>
@@ -68,7 +69,7 @@ export default function AeroWave() {
             Sahyadri College, Mangaluru.
           </p>
           <a href="mailto:sathwikshettyn0@gmail.com">
-            sathwikshettyn0@gmail.com ↗
+            sathwikshettyn0@gmail.com <ArrowUpRight size="1em" aria-hidden="true" />
           </a>
           <footer>
             <a href="/#coming-soon">← All projects</a>

@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import s from './page.module.css';
@@ -91,7 +92,7 @@ export default function Experience() {
           </a>
           <a href="#technology">Technology</a>
           <a href="#overview">Overview</a>
-          <a href="#contact">Contact ↗</a>
+          <a href="#contact">Contact <ArrowUpRight size="1em" aria-hidden="true" /></a>
         </nav>
         <canvas aria-label="Interactive AeroWave helmet assembly" />
         {mode === 'loading' && (

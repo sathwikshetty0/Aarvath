@@ -89,7 +89,7 @@ function Form({ interest }: { interest: string }) {
         {busy ? 'Sending…' : 'Submit enquiry'}
       </button>
       <p role="status">{message}</p>
-      <a href="mailto:hello@aarvath.com">hello@aarvath.com ↗</a>
+      <a href="mailto:hello@aarvath.com">hello@aarvath.com <ArrowUpRight size="1em" aria-hidden="true" /></a>
     </form>
   );
 }
@@ -174,7 +174,7 @@ export default function Experience() {
           >
             Privacy Policy
           </a>
-          <a href="/aerowave/">AeroWave ↗</a>
+          <a href="/aerowave/">AeroWave <ArrowUpRight size="1em" aria-hidden="true" /></a>
         </nav>
       </div>
       <dialog

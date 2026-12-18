@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+﻿import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
 import { faq, future, phases, specs, tech } from './data';
 import Road from './Road';
 import { Phone, Rows, Wallet } from './Demos';
@@ -60,7 +61,7 @@ export default function Sections({
                   </small>
                 )}
                 <button aria-pressed={index === i} onClick={() => pick(i)}>
-                  {title} <span>↗</span>
+                  {title} <span><ArrowUpRight size="1em" aria-hidden="true" /></span>
                 </button>
               </div>
             ))}
@@ -101,7 +102,7 @@ export default function Sections({
           <h2>CAMX device.</h2>
           <Rows items={specs.map((row) => row.join('|'))} />
           <button className="cx-primary" onClick={open}>
-            Explore in 3D ↗
+            Explore in 3D <ArrowUpRight size="1em" aria-hidden="true" />
           </button>
         </div>
         <div id="spec" className="cx-slot" />

@@ -1,0 +1,12 @@
+{
+  "name": "Aarvath Mobitech",
+  "short_name": "Aarvath",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#08080a",
+  "background_color": "#08080a",
+  "icons": [
+    {"src":"/icons/shield-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/icons/shield-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}
