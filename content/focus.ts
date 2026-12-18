@@ -5,8 +5,15 @@ export const focusCards: FocusCardData[] = [
     id: 'aerowave',
     title: 'AeroWave',
     status: 'Prototype',
-    visual: '/images/focus/aerowave.png',
+    visual: '/images/focus/aerowave-helmet.png',
     href: '/aerowave/',
+  },
+  {
+    id: 'camx',
+    title: 'CAMX',
+    status: 'Prototype',
+    visual: '/images/focus/camx.png',
+    href: '/camx/',
   },
   {
     id: 'intelligent-systems',
