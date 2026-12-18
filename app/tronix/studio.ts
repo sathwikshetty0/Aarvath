@@ -1,4 +1,4 @@
-﻿import * as T from 'three';
+import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -10,12 +10,18 @@ import { makeModule, cable } from './modules';
 const { smoothstep: s, clamp, lerp } = T.MathUtils;
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 function dispose(root: T.Object3D) {
+  const geos = new Set<T.BufferGeometry>();
+  const mats = new Set<T.Material>();
   root.traverse((o) => {
     if (o instanceof T.Mesh) {
-      o.geometry.dispose();
-      o.material.map?.dispose();
-      o.material.dispose();
+      geos.add(o.geometry);
+      for (const m of [o.material].flat()) mats.add(m);
     }
+  });
+  geos.forEach((g) => g.dispose());
+  mats.forEach((m) => {
+    if ('map' in m && m.map instanceof T.Texture) m.map.dispose();
+    m.dispose();
   });
 }
 export function mount(
@@ -33,6 +39,7 @@ export function mount(
     canvas,
     alpha: true,
     antialias: true,
+    powerPreference: 'high-performance',
   });
   renderer.toneMapping = T.ACESFilmicToneMapping;
   const scene = new T.Scene(),
@@ -45,6 +52,7 @@ export function mount(
   const abort = new AbortController(),
     signal = abort.signal;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const coarse = matchMedia('(pointer: coarse)');
   const sections = Array.from(
     root.querySelectorAll<HTMLElement>('[data-scene]'),
   );
@@ -52,11 +60,13 @@ export function mount(
     (el) => el.querySelector<HTMLElement>('.tx-window')!,
   );
   const rail = root.querySelector<HTMLElement>('.tx-rail')!;
+  const footer = document.querySelector('footer');
   const data = root.dataset;
   const pins = Array.from(root.querySelectorAll<HTMLElement>('[data-leader]'));
   const trace = windows[5].querySelector('span')!;
   const sketch = root.querySelector<HTMLElement>('[data-step]')!;
-  const caps = root.querySelectorAll<HTMLElement>('.tx-cap');
+  const caps = Array.from(root.querySelectorAll<HTMLElement>('.tx-cap'));
+  const capOpacities = new Array(caps.length).fill('');
   let current = -1,
     frame = 0,
     ready = false,
@@ -64,9 +74,28 @@ export function mount(
     prev = 0,
     lastW = 0,
     lastH = 0,
+    lastLeft = NaN,
+    lastTop = NaN,
+    lastOrbit: boolean | null = null,
+    lastProgress = '',
+    lastTilt = '',
+    lastSpread = -1,
+    lastSelected = '',
+    lastActive = -2,
     hover = '',
     spread = 0,
     goal = 0;
+  const target = v(),
+    dir = v(),
+    destination = v(),
+    prevDir = v(),
+    prevDirN = v(),
+    dirN = v(),
+    vTmp = v(),
+    vFrom = v(),
+    vTo = v(),
+    qTurn = new T.Quaternion(),
+    qEased = new T.Quaternion();
   let environment: T.WebGLRenderTarget | undefined;
   const room = new RoomEnvironment(),
     generator = new T.PMREMGenerator(renderer);
@@ -172,6 +201,7 @@ export function mount(
       model.traverse((o) => {
         if (o instanceof T.Mesh) meshes.push(o);
       });
+      const partMats = new Map<string, T.MeshStandardMaterial>();
       for (const mesh of meshes) {
         const name = mesh.name,
           id = name.startsWith('PCB') ? 'PCB' : name.split('_')[0];
@@ -196,28 +226,33 @@ export function mount(
         }
         const p = parts.get(id)!;
         p.group.add(mesh);
-        const m = (mesh.material = (
-          mesh.material as T.MeshStandardMaterial
-        ).clone() as T.MeshStandardMaterial);
-        m.side = T.DoubleSide;
+        const orig = mesh.material as T.MeshStandardMaterial;
         const hex = name.split('_')[1];
-        if (hex) m.color.set('#' + hex);
-        if (name === 'PCB20' || name === 'PCB107') {
-          m.color.set('#0a422b');
-          m.roughness = 0.52;
-          m.transparent = false;
-          m.opacity = 1;
-          m.metalness = 0.12;
+        const mKey = `${id}|${orig.uuid}|${name.startsWith('PCB') ? name : hex || ''}`;
+        let m = partMats.get(mKey);
+        if (!m) {
+          m = orig.clone() as T.MeshStandardMaterial;
+          m.side = T.FrontSide;
+          if (hex) m.color.set('#' + hex);
+          if (name === 'PCB20' || name === 'PCB107') {
+            m.color.set('#0a422b');
+            m.roughness = 0.52;
+            m.transparent = false;
+            m.opacity = 1;
+            m.metalness = 0.12;
+          }
+          if (name === 'PCB255') m.color.set('#f1f3dd');
+          if (name === 'PCB178' || hex === 'd5a958' || hex === 'b8c0cc') {
+            m.color.set(hex === 'b8c0cc' ? '#d4d8df' : '#e9b957');
+            m.metalness = 0.78;
+            m.roughness = 0.28;
+          }
+          partMats.set(mKey, m);
+          p.mats.push(m);
         }
-        if (name === 'PCB255') m.color.set('#f1f3dd');
-        if (name === 'PCB178' || hex === 'd5a958' || hex === 'b8c0cc') {
-          m.color.set(hex === 'b8c0cc' ? '#d4d8df' : '#e9b957');
-          m.metalness = 0.78;
-          m.roughness = 0.28;
-        }
+        mesh.material = m;
         if (!mesh.geometry.attributes.normal)
           mesh.geometry.computeVertexNormals();
-        p.mats.push(m);
       }
       parts.forEach((p) =>
         new T.Box3().setFromObject(p.group).getCenter(p.center),
@@ -259,55 +294,74 @@ export function mount(
     const rects = windows.map((el) => el.getBoundingClientRect());
     let i = rects.findIndex((r) => r.top <= h * 0.52 && r.bottom >= h * 0.48);
     if (i < 0)
-      i = rects.findIndex((r) => r.bottom > h * 0.16 && r.top < h * 0.84);
+      i = rects.findIndex((r) => r.bottom > 56 && r.top < h * 0.88);
     if (data.wide === 'true') i = 6;
-    const off = i < 0 || root.getBoundingClientRect().bottom < h * 0.55;
-    rail.hidden = off;
+    const footerInView = footer ? footer.getBoundingClientRect().top < h : false;
+    const off = i < 0;
+    rail.hidden = off || i >= 11 || footerInView;
     canvas.hidden = off || !ready;
     if (off) {
       controls.enabled = false;
       return;
     }
-    const entered = current !== i;
+    const prevI = current;
+    const entered = prevI !== i;
     if (entered) {
       current = i;
       change(i);
       hover = '';
     }
     const sec = sections[i].getBoundingClientRect();
-    const t = clamp(
-      -sec.top /
-        Math.max(1, sec.height - sections[i].firstElementChild!.clientHeight),
-      0,
-      1,
-    );
+    const t =
+      i === 11
+        ? clamp(1 - sec.top / h, 0, 1)
+        : clamp(
+            -sec.top /
+              Math.max(
+                1,
+                sec.height - sections[i].firstElementChild!.clientHeight,
+              ),
+            0,
+            1,
+          );
     const p = reduced ? (i === 3 || i === 11 ? 1 : i === 0 ? 0 : 0.58) : t;
-    rail.style.setProperty(
-      '--progress',
-      (100 * (i + t)) / sections.length + '%',
-    );
+    const prog = (100 * (i + t)) / sections.length + '%';
+    if (prog !== lastProgress) {
+      rail.style.setProperty('--progress', prog);
+      lastProgress = prog;
+    }
     if (!ready) return;
     if (entered) windows[3].classList.toggle('drawn', i === 3);
     const rect = rects[i],
       w = Math.round(rect.width),
-      height = Math.round(rect.height);
+      height = Math.round(rect.height),
+      left = Math.round(rect.left),
+      top = Math.round(rect.top);
     if (!w || !height) return;
+
+    const mobile = innerWidth < 850 || coarse.matches;
+    edge.visible = !mobile;
+    rim.intensity = mobile ? 2.85 : 2.5;
 
     const orbit = i === 6 && data.orbit === 'true';
     controls.enabled = orbit;
-    Object.assign(canvas.style, {
-      left: rect.left + 'px',
-      top: rect.top + 'px',
-      width: w + 'px',
-      height: height + 'px',
-      pointerEvents: orbit ? 'auto' : 'none',
-      touchAction: orbit ? 'none' : 'auto',
-    });
+    if (left !== lastLeft || top !== lastTop) {
+      canvas.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      lastLeft = left;
+      lastTop = top;
+    }
+    if (orbit !== lastOrbit) {
+      canvas.style.pointerEvents = orbit ? 'auto' : 'none';
+      canvas.style.touchAction = orbit ? 'none' : 'auto';
+      lastOrbit = orbit;
+    }
     if (lastW !== w || lastH !== height) {
+      canvas.style.width = w + 'px';
+      canvas.style.height = height + 'px';
       renderer.setDrawingBufferSize(
         w,
         height,
-        productPixelRatio(w, height, 1.75),
+        Math.min(productPixelRatio(w, height, 1.75), mobile ? 1.25 : 1.75),
       );
       lastW = w;
       lastH = height;
@@ -325,17 +379,23 @@ export function mount(
         : i === 6
           ? Number(data.open === 'true')
           : i === 11
-            ? 1 - z(0, 0.55)
+            ? 1 - z(0.08, 0.72)
             : 0;
-    const k = reduced || entered ? 1 : 1 - Math.exp(-dt * 13);
+    const snap =
+      reduced ||
+      prevI < 0 ||
+      Math.abs(i - prevI) > 1 ||
+      i === 4 ||
+      prevI === 4;
+    const k = snap ? 1 : 1 - Math.exp(-dt * 14);
     spread = lerp(spread, goal, k);
     if (Math.abs(goal - spread) < 0.0005) spread = goal;
-    const pos = (id: string) => {
+    const pos = (id: string, out = v()) => {
       const item = parts.get(id)!;
-      return item.center.clone().add(item.group.position);
+      return out.copy(item.center).add(item.group.position);
     };
     const selected =
-      i === 6
+      (i === 6
         ? hover || data.focus
         : i === 7
           ? sensors[sensor][0]
@@ -347,7 +407,7 @@ export function mount(
                 ? data.pinout
                 : i === 2
                   ? ['J15', 'D2', 'J22'][Math.min(2, Math.floor(p * 3))]
-                  : '';
+                  : '') || '';
     const status =
       i === 0
         ? 'BUSY'
@@ -364,21 +424,36 @@ export function mount(
                   : '';
     board.visible = i !== 4;
     const active = ['PASS', 'FAIL', 'BUSY'].indexOf(status || '');
-    parts.forEach(({ group, mats, lift }, id) => {
-      group.position.y = lift * s(spread, Math.abs(lift) * 3, 1);
-      const led = id === 'D' + (active + 1);
-      for (const m of mats) {
-        m.emissive.set(
-          led
-            ? [0x26ff75, 0xff2636, 0xff8900][active]
-            : id === selected
-              ? 0x267aff
-              : 0,
-        );
-        m.emissiveIntensity = led ? 2.8 : 0.72;
+    if (spread !== lastSpread) {
+      parts.forEach(({ group, lift }) => {
+        if (lift) group.position.y = lift * s(spread, Math.abs(lift) * 3, 1);
+      });
+      lastSpread = spread;
+    }
+    if (selected !== lastSelected || active !== lastActive) {
+      const setEmissive = (id: string, color: number, intensity: number) => {
+        const part = parts.get(id);
+        if (!part) return;
+        for (const m of part.mats) {
+          m.emissive.set(color);
+          m.emissiveIntensity = intensity;
+        }
+      };
+      if (lastSelected) setEmissive(lastSelected, 0, 0.72);
+      if (lastActive >= 0) setEmissive('D' + (lastActive + 1), 0, 0.72);
+      if (selected) setEmissive(selected, 0x267aff, 0.72);
+      if (active >= 0)
+        setEmissive('D' + (active + 1), [0x26ff75, 0xff2636, 0xff8900][active], 2.8);
+      lastSelected = selected;
+      lastActive = active;
+    }
+    for (let j = 0; j < caps.length; j++) {
+      const op = p * 3 >= j ? '1' : '.32';
+      if (capOpacities[j] !== op) {
+        caps[j].style.opacity = op;
+        capOpacities[j] = op;
       }
-    });
-    caps.forEach((el, j) => (el.style.opacity = p * 3 >= j ? '1' : '.32'));
+    }
     sheets.forEach((sheet, j) => {
       sheet.visible = i === 4 && (!layer || layer === j + 1);
       sheet.position.y = layer
@@ -397,7 +472,10 @@ export function mount(
             ? 1
             : Math.min(1, elapsed / 2.2);
     overlay.visible =
-      overlay.visible && (i !== 0 || elapsed < 2.2) && (!reduced || i === 5);
+      overlay.visible &&
+      (i !== 0 || elapsed < 2.2) &&
+      (i !== 11 || p < 0.99) &&
+      (!reduced || i === 5);
     pulse.visible = overlay.visible;
     const end = Math.floor(progress * 160);
     const tail = i === 5 ? 0 : Math.max(0, end - 32);
@@ -419,18 +497,18 @@ export function mount(
     if (i === 5 && trace.textContent !== caption) trace.textContent = caption;
     const ledId = ['D1', 'D2', 'D3'][active];
     light.position.copy(
-      i === 5 && p < 0.8 ? pulse.position : pos(ledId || selected || 'D3'),
+      i === 5 && p < 0.8 ? pulse.position : pos(ledId || selected || 'D3', vTmp),
     );
     light.position.y += 0.01;
     light.color.set(ledId ? [0x36ff85, 0xff3021, 0xff7800][active] : 0x3b82f6);
     light.intensity = ledId || selected || i === 5 ? 0.00065 : 0;
-    const target = v(),
-      dir = v(-0.4, 0.83, 0.74);
+    target.set(0, 0, 0);
+    dir.set(-0.4, 0.83, 0.74);
     let size = span * 1.52;
     const power =
       i === 0 && !reduced ? (1 - z(0, 0.84)) * (1 - s(elapsed, 0.28, 2.45)) : 0;
     if (i === 0) {
-      target.lerp(pos('D3'), power);
+      target.lerp(pos('D3', vTmp), power);
       size *= 1 - 0.77 * power;
       dir.x += p * 0.48 + 0.04 * Math.sin(time * 0.5);
       dir.y -= power * 0.5;
@@ -457,8 +535,8 @@ export function mount(
     if (i === 5) {
       target
         .copy(pulse.position)
-        .lerp(pos('D1'), z(0.74, 0.85))
-        .lerp(pos('J16'), z(0.9, 1));
+        .lerp(pos('D1', vTmp), z(0.74, 0.85))
+        .lerp(pos('J16', vTo), z(0.9, 1));
       dir.set(0.17 * Math.sin(p * 6), 1, 0.38);
       size = 0.047 + 0.037 * Math.sin(p * Math.PI);
     }
@@ -467,7 +545,7 @@ export function mount(
       if (data.view === 'Top') dir.set(0, 1, 0.001);
       if (data.view === 'Bottom') dir.set(0, -1, 0.001);
       if (data.focus) {
-        target.copy(pos(data.focus));
+        pos(data.focus, target);
         size = 0.087;
       }
       if (spread) {
@@ -483,15 +561,19 @@ export function mount(
     if (i === 8) {
       const approach = reduced ? 1 : clamp(1 - sec.top / h, 0, 1);
       dir.set(0.26, 1, 0.5);
-      target.lerp(pos('J16').add(v(-0.03, 0, -0.004)), approach);
+      pos('J16', vTmp);
+      vTmp.x -= 0.03;
+      vTmp.z -= 0.004;
+      target.lerp(vTmp, approach);
       size = lerp(0.24, 0.122, approach);
-      root.style.setProperty(
-        '--tilt',
-        reduced ? '0deg' : clamp(sec.top / h, 0, 1) * 35 + 'deg',
-      );
+      const tilt = reduced ? '0deg' : clamp(sec.top / h, 0, 1) * 35 + 'deg';
+      if (tilt !== lastTilt) {
+        root.style.setProperty('--tilt', tilt);
+        lastTilt = tilt;
+      }
     }
     if (i === 9) {
-      target.copy(pos(selected || 'D1'));
+      pos(selected || 'D1', target);
       size = 0.083;
       dir.set(0.22, 1, 0.62);
     }
@@ -501,21 +583,20 @@ export function mount(
     }
     const radius =
       size / Math.min(a, 1.24) / (2 * Math.tan((cam.fov * Math.PI) / 360));
-    const destination = dir.normalize().multiplyScalar(radius).add(target);
+    destination.copy(dir).normalize().multiplyScalar(radius).add(target);
     // Orbit between opposite faces without crossing the substrate.
     if (i === 6 && !orbit && !reduced && !entered) {
-      const prevDir = cam.position.clone().sub(controls.target);
+      prevDir.copy(cam.position).sub(controls.target);
       if (prevDir.lengthSq() > 0) {
-        const turn = new T.Quaternion().setFromUnitVectors(
-          prevDir.clone().normalize(),
-          dir.clone().normalize(),
-        );
-        const eased = new T.Quaternion().slerp(turn, k);
+        prevDirN.copy(prevDir).normalize();
+        dirN.copy(dir).normalize();
+        qTurn.setFromUnitVectors(prevDirN, dirN);
+        qEased.identity().slerp(qTurn, k);
         controls.target.lerp(target, k);
         cam.position
           .copy(
             prevDir
-              .applyQuaternion(eased)
+              .applyQuaternion(qEased)
               .setLength(lerp(prevDir.length(), radius, k)),
           )
           .add(controls.target);
@@ -556,9 +637,11 @@ export function mount(
         m.root.rotation.y = (n - 1) * (1 - p) * 1.1;
       } else {
         m.root.rotation.y = 0;
-        m.root.position.copy(
-          i === 7 ? v(0, 0.009, -0.091) : target.clone().add(v(0, 0.015, 0.02)),
-        );
+        if (i === 7) {
+          m.root.position.set(0, 0.009, -0.091);
+        } else {
+          m.root.position.set(target.x, target.y + 0.015, target.z + 0.02);
+        }
         m.animate(
           i === 7
             ? Number(data.value)
@@ -574,20 +657,20 @@ export function mount(
       const link = windows[7].querySelector<SVGSVGElement>('.tx-link');
       if (link) {
         link.dataset.connector = selected;
-        const from = modules[sensor].root.position.clone().project(cam);
-        const to = pos(selected).project(cam);
-        const x = ((to.x + 1) * w) / 2,
-          y = ((1 - to.y) * height) / 2;
-        const start = ((from.x + 1) * w) / 2,
-          top = ((1 - from.y) * height) / 2;
-        const mid = (top + y) / 2;
+        vFrom.copy(modules[sensor].root.position).project(cam);
+        pos(selected, vTo).project(cam);
+        const x = ((vTo.x + 1) * w) / 2,
+          y = ((1 - vTo.y) * height) / 2;
+        const startX = ((vFrom.x + 1) * w) / 2,
+          topY = ((1 - vFrom.y) * height) / 2;
+        const mid = (topY + y) / 2;
         const curve =
           'M' +
-          start +
+          startX +
           ' ' +
-          top +
+          topY +
           ' C' +
-          start +
+          startX +
           ' ' +
           mid +
           ' ' +
@@ -607,10 +690,10 @@ export function mount(
       }
     }
     const project = (el: HTMLElement, id: string, n: number) => {
-      const point = pos(id).project(cam);
-      const x = ((point.x + 1) * w) / 2,
+      pos(id, vTmp).project(cam);
+      const x = ((vTmp.x + 1) * w) / 2,
         y =
-          ((1 - point.y) * height) / 2 +
+          ((1 - vTmp.y) * height) / 2 +
           (i === 6 && id === 'J8' && w < 550 ? -17 : 0);
       if (i === 6) {
         el.style.visibility =
@@ -640,7 +723,7 @@ export function mount(
       !reduced &&
       (moving ||
         spread !== goal ||
-        (i === 0 && elapsed < 8) ||
+        (i === 0 && elapsed < (mobile ? 2.6 : 5)) ||
         (i === 7 && sensor === 7))
     )
       request();

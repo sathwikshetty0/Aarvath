@@ -1,4 +1,4 @@
-﻿html:has(.tx),
+html:has(.tx),
 body:has(.tx) {
   overflow-x: clip;
   background: var(--color-bg-primary);
@@ -84,7 +84,7 @@ body:has(.tx) :is(a, button, summary, input, select, button *, a *) {
 .tx-scene:is(#assembly, #signal) {
   height: 240svh;
 }
-.tx-scene:is(#explore, #lab, #dashboard, #code, #specs) {
+.tx-scene:is(#explore, #lab, #dashboard, #code, #specs, #final) {
   height: auto;
 }
 .tx-frame {
@@ -109,8 +109,11 @@ body:has(.tx) :is(a, button, summary, input, select, button *, a *) {
 }
 .tx-canvas {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 2;
   pointer-events: none;
+  will-change: transform;
 }
 .tx-window:has([data-pin]),
 #assembly .tx-window,
@@ -250,11 +253,12 @@ body:has(.tx) :is(a, button, summary, input, select, button *, a *) {
   min-width: 0;
 }
 .tx-load {
-  position: fixed;
+  position: absolute;
+  inset: 0;
   z-index: 8;
-  top: 50%;
-  left: 69%;
-  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  text-align: center;
   color: white;
 }
 .tx-cap {
@@ -468,7 +472,33 @@ body:has(.tx) :is(a, button, summary, input, select, button *, a *) {
 .tx #resources {
   max-width: 1050px;
   margin: auto;
-  padding: 16vh 6vw;
+  padding: clamp(64px, 10vh, 120px) 6vw;
+}
+.tx #final .tx-frame {
+  min-height: 0;
+  padding: clamp(56px, 6vw, 96px) 6%;
+  border-top: var(--line);
+}
+.tx #final .tx-window {
+  height: clamp(240px, 30vw, 440px);
+}
+.tx-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 3vw;
+  padding: 36px 6%;
+  border-block: var(--line);
+  font: 400 12px var(--font-mono);
+  color: var(--color-text-primary);
+}
+.tx-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tx + footer {
+  padding-inline: 6%;
 }
 .tx details {
   border-bottom: var(--line);
@@ -577,8 +607,13 @@ body:has(.tx) :is(a, button, summary, input, select, button *, a *) {
   .tx #lab .tx-window,
   .tx #dashboard .tx-window,
   .tx #explore .tx-window,
-  .tx #code .tx-window {
+  .tx #code .tx-window,
+  .tx #final .tx-window {
     height: min(62vw, 330px);
+  }
+  .tx .tx-canvas {
+    mask-image: none;
+    -webkit-mask-image: none;
   }
   .tx #lab .tx-window,
   .tx #explore .tx-window {
@@ -601,9 +636,7 @@ body:has(.tx) :is(a, button, summary, input, select, button *, a *) {
     transform: none;
   }
   .tx .tx-load {
-    left: 50%;
-    top: 75%;
-    white-space: nowrap;
+    font-size: 10px;
   }
   .tx pre {
     font-size: 11px;
@@ -773,11 +806,23 @@ body:has(.tx) :is(a, button, summary, input, select, button *, a *) {
   .tx .tx-frame {
     min-height: 100svh;
   }
+  .tx #final .tx-frame {
+    min-height: 0;
+    padding: 56px 6vw 48px;
+    gap: 24px;
+  }
+  .tx-footer {
+    padding: 28px 6vw;
+    gap: 14px 20px;
+  }
+  .tx + footer {
+    padding-inline: 6vw;
+  }
   .tx .tx-scene {
     min-height: min-content;
   }
 }
-.tx-scene:is(#explore, #lab, #dashboard, #code, #specs) .tx-frame,
+.tx-scene:is(#explore, #lab, #dashboard, #code, #specs, #final) .tx-frame,
 .tx [data-mode='fallback'] .tx-frame {
   position: relative;
 }
@@ -861,7 +906,7 @@ html:has(.tx [data-wide='true']),
 body:has(.tx [data-wide='true']) {
   overflow: hidden;
 }
-.tx [data-wide='true'] :is(.tx-nav, .tx-rail) {
+.tx [data-wide='true'] :is(.tx-nav, .tx-rail, .tx-footer) {
   display: none;
 }
 .tx [data-wide='true'] #explore .tx-frame {

@@ -1,8 +1,24 @@
-﻿import * as T from 'three';
+import * as T from 'three';
 // Illustrative plug-in modules. Dimensions here are in millimetres.
 export function makeModule(index: number) {
   const root = new T.Group();
   root.scale.setScalar(0.001);
+  const silver = 0xc1cbd0,
+    black = 0x13171a;
+  const mats = new Map<number, T.MeshStandardMaterial>();
+  const geos = new Map<string, T.BoxGeometry>();
+  const mat = (color: number) => {
+    let m = mats.get(color);
+    if (!m) {
+      m = new T.MeshStandardMaterial({
+        color,
+        metalness: color === silver ? 0.75 : 0.18,
+        roughness: 0.36,
+      });
+      mats.set(color, m);
+    }
+    return m;
+  };
   function solid(
     geometry: T.BufferGeometry,
     color: number,
@@ -10,20 +26,11 @@ export function makeModule(index: number) {
     y: number,
     z: number,
   ) {
-    const m = new T.Mesh(
-      geometry,
-      new T.MeshStandardMaterial({
-        color,
-        metalness: color === silver ? 0.75 : 0.18,
-        roughness: 0.36,
-      }),
-    );
+    const m = new T.Mesh(geometry, mat(color));
     m.position.set(x, y, z);
     root.add(m);
     return m;
   }
-  const silver = 0xc1cbd0,
-    black = 0x13171a;
   const box = (
     x: number,
     y: number,
@@ -32,7 +39,15 @@ export function makeModule(index: number) {
     h: number,
     d: number,
     c: number,
-  ) => solid(new T.BoxGeometry(w, h, d), c, x, y, z);
+  ) => {
+    const key = `${w}|${h}|${d}`;
+    let g = geos.get(key);
+    if (!g) {
+      g = new T.BoxGeometry(w, h, d);
+      geos.set(key, g);
+    }
+    return solid(g, c, x, y, z);
+  };
   const drum = (
     x: number,
     y: number,

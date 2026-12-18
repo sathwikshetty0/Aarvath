@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ArrowDown, ArrowUpRight, Play, RotateCcw } from 'lucide-react';
@@ -85,7 +85,7 @@ export default function Experience() {
       if (e.key === 'Escape') exitViewer();
     };
     const rest = document.querySelectorAll<HTMLElement>(
-      '.tx-scene:not(#explore), #resources, body:has(.tx) footer',
+      '.tx-scene:not(#explore), #resources, .tx-footer, body:has(.tx) footer',
     );
     rest.forEach((el) => (el.inert = true));
     document.addEventListener('keydown', close);
@@ -121,6 +121,11 @@ export default function Experience() {
           fill
           alt="Rev A board visualization"
         />
+      )}
+      {i === 0 && mode === 'loading' && (
+        <div className="tx-load">
+          <Brand /> · Initializing hardware {progress}%
+        </div>
       )}
       {i === 3 && (
         <div className="tx-labels">
@@ -410,10 +415,6 @@ export default function Experience() {
       <a className="tx-btn" href="/#contact">
         Enquire Now <ArrowUpRight size={15} />
       </a>
-      <p>
-        <a href="/aerowave/">AeroWave ↗</a>　<a href="/camx/">CAMX ↗</a>　
-        <a href="/">Aarvath ↗</a>
-      </p>
     </>,
   ];
   return (
@@ -456,11 +457,6 @@ export default function Experience() {
         className="tx-canvas"
         aria-label="TroniX Rev A interactive assembly"
       />
-      {mode === 'loading' && (
-        <div className="tx-load">
-          <Brand /> · Initializing hardware {progress}%
-        </div>
-      )}
       {scenes.map((content, i) => (
         <div key={i}>
           {i === 11 && (
@@ -488,6 +484,21 @@ export default function Experience() {
           </section>
         </div>
       ))}
+      <nav className="tx-footer" aria-label="TroniX navigation">
+        <a href="/">← Aarvath Home</a>
+        <a href="#explore">Explore</a>
+        <a href="#lab">Lab</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#code">Code</a>
+        <a href="#specs">Specs</a>
+        <a href="#resources">Docs</a>
+        <a href="/aerowave/">
+          AeroWave <ArrowUpRight size="1em" aria-hidden="true" />
+        </a>
+        <a href="/camx/">
+          CAMX <ArrowUpRight size="1em" aria-hidden="true" />
+        </a>
+      </nav>
       <aside className="tx-rail" data-controls={step >= 6 && step <= 10}>
         <a href={'#' + ids[(step + 1) % ids.length]}>
           ↓ {step === 0 ? 'Scroll to explore' : stages[step]}
