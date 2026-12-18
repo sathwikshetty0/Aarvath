@@ -265,6 +265,10 @@ export async function studio(
       );
     }
     last = mode;
+    // Preserve depth precision for the closely spaced lettering and lens rings.
+    // Only the macro lens transition needs a sub-millimetre near plane.
+    const distance = cam.position.distanceTo(viewer ? ctrl.target : target);
+    cam.near = T.MathUtils.clamp(distance * 0.1, 0.0002, 0.05);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     if (group >= 0)
