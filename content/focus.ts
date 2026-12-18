@@ -16,6 +16,13 @@ export const focusCards: FocusCardData[] = [
     href: '/camx/',
   },
   {
+    id: 'tronix',
+    title: 'TroniX',
+    status: 'Prototype',
+    visual: '/tronix/card.jpg',
+    href: '/tronix/',
+  },
+  {
     id: 'intelligent-systems',
     title: 'Intelligent Systems',
     status: 'Research',

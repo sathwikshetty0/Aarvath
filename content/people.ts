@@ -20,7 +20,7 @@ export const people: Partial<TeamMember>[] = [
   {
     id: 'member-3',
     name: 'Shalvian John D\'Souza',
-    role: 'CO-FOUNDER & COO–CFO',
+    role: 'CO-FOUNDER & COO',
     education: 'B.E., Mechanical Engineering',
     description: 'Leads operations and finance for the company',
     photo: '/images/people/member-3.png',

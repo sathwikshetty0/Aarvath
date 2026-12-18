@@ -19,6 +19,12 @@ export const pages = {
       'Discover AeroWave, an Aarvath smart helmet prototype that turns road sounds into directional vibrations for deaf and hard-of-hearing riders.',
     alt: 'AeroWave smart motorcycle helmet by Aarvath',
   },
+  tronix: {
+    path: '/tronix/',
+    title: 'TroniX | Embedded electronics lab by Aarvath',
+    description: 'Explore the TroniX Rev A shield, trace a sensor signal and try eleven simulated electronics tests.',
+    alt: 'TroniX Rev A testing shield by Aarvath',
+  },
   camx: {
     path: '/camx/',
     title: 'CAMX — AI-Powered Road Intelligence | Aarvath',

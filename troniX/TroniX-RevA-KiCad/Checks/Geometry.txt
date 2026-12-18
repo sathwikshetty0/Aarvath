@@ -1,0 +1,5 @@
+All seven Mega groups match the KiCad Arduino_Mega template by header, pin number and translated XY. All used nets have at least two pads.
+57 active nets
+64 footprints including mounting holes
+447 copper tracks and vias
+Board nominal thickness 1.6

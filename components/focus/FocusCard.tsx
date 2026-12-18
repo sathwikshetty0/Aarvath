@@ -40,7 +40,7 @@ export default function FocusCard({ card, index }: FocusCardProps) {
         <div className={styles.titleWrapper}>
           <span className={styles.index}>{formattedIndex}</span>
           <h3 className={styles.title}>{card.href ? (
-            <a className={styles.link} href={card.href}>{card.title}<ArrowUpRight className={styles.linkIcon} aria-hidden="true" strokeWidth={1.6} /></a>
+            <a className={styles.link} href={card.href} aria-label={`Explore ${card.title}`}>{card.title}<ArrowUpRight className={styles.linkIcon} aria-hidden="true" strokeWidth={1.6} /></a>
           ) : card.title}</h3>
         </div>
       </div>

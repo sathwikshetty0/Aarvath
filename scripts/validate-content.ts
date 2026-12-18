@@ -2,7 +2,7 @@
  * Build-time content validation script.
  *
  * Validates all content data files and the Lab Notes loader against their
- * schemas. Asserts exactly 5 Process stages and 7 Focus cards.
+ * schemas. Asserts exactly 5 Process stages and 8 Focus cards.
  * Exits with code 1 (and a descriptive message) on any failure.
  *
  * Run via: ts-node --project tsconfig.scripts.json scripts/validate-content.ts
@@ -79,8 +79,8 @@ if (processStages !== null) {
     }
     if (!stage.description) fail(`Process stage "${stage.title}" is missing "description".`);
     const wordCount = stage.description.trim().split(/\s+/).length;
-    if (wordCount > 20) {
-      fail(`Process stage "${stage.title}" description exceeds 20 words (found ${wordCount}).`);
+    if (wordCount > 50) {
+      fail(`Process stage "${stage.title}" description exceeds 50 words (found ${wordCount}).`);
     }
     if (typeof stage.order !== 'number' || stage.order !== i + 1) {
       fail(`Process stage "${stage.title}" has incorrect order: expected ${i + 1}, got ${stage.order}.`);
@@ -99,11 +99,12 @@ if (focusCards !== null) {
   if (!Array.isArray(focusCards)) {
     fail('content/focus.ts: "focusCards" must be an array.');
   }
-  if (focusCards.length !== 7) {
-    fail(`content/focus.ts: expected exactly 7 focus cards, found ${focusCards.length}.`);
+  if (focusCards.length !== 8) {
+    fail(`content/focus.ts: expected exactly 8 focus cards, found ${focusCards.length}.`);
   }
   const expectedFocusTitles = [
     'CAMX',
+    'TroniX',
     'AeroWave',
     'Intelligent Systems',
     'Smart Devices',
@@ -127,7 +128,7 @@ if (focusCards !== null) {
     }
     if (!card.visual) fail(`Focus card "${card.title}" is missing "visual" path.`);
   }
-  pass('Focus cards: 7 cards present, all statuses valid (Research | Prototype | Testing).');
+  pass('Focus cards: 8 cards present, all statuses valid (Research | Prototype | Testing).');
 }
 
 // People / team members

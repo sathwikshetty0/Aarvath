@@ -19,7 +19,7 @@ export default function PageSchema({ page }: { page: keyof typeof pages }) {
     ...(page !== 'aarvath' && {
       about: {
         '@type': 'Product',
-        name: page === 'camx' ? 'CAMX' : 'AeroWave',
+        name: page === 'tronix' ? 'TroniX' : page === 'camx' ? 'CAMX' : 'AeroWave',
         brand: { '@type': 'Brand', name: 'Aarvath' },
       },
     }),
