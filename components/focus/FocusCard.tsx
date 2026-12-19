@@ -38,10 +38,11 @@ export default function FocusCard({ card, index }: FocusCardProps) {
         </span>
         
         <div className={styles.titleWrapper}>
-          <span className={styles.index}>{formattedIndex}</span>
+          <span className={styles.index}>{formattedIndex}{card.category && " / " + card.category.toUpperCase()}</span>
           <h3 className={styles.title}>{card.href ? (
             <a className={styles.link} href={card.href} aria-label={`Explore ${card.title}`}>{card.title}<ArrowUpRight className={styles.linkIcon} aria-hidden="true" strokeWidth={1.6} /></a>
           ) : card.title}</h3>
+          {card.description && <p className={styles.description}>{card.description}</p>}
         </div>
       </div>
     </article>

@@ -171,3 +171,6 @@
 .link:focus-visible .linkIcon {
   border-color: var(--color-accent);
 }
+
+.description { font: 400 12px/1.4 var(--font-body); color: #ddd; }
+.card:has(.description) .gradientOverlay { background: linear-gradient(transparent 45%, #080808ed 84%); }

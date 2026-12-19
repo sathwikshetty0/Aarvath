@@ -215,22 +215,9 @@ export const leaders = [
   ['J22', 'Expansion'],
   ['J7', 'Mega headers'],
 ];
-export const layers = ['All', 'Front', 'Ground', 'Power', 'Back'];
-export const stages = [
-  'Power on',
-  'Modules',
-  'Platform',
-  'Assembly',
-  'Copper',
-  'Signal',
-  'Explore',
-  'Lab',
-  'Dashboard',
-  'Code',
-  'Specs',
-  'Finale',
-];
+export const layers = ['All', 'Front', 'Ground', 'Power', 'Back', 'Bare PCB'];
 export const specs = [
+  ['Product', 'TroniX'],
   ['Revision', 'A · Engineering prototype'],
   ['Architecture', 'Arduino Mega 2560 shield'],
   ['Wireless', 'External ESP32 · UART'],
@@ -241,7 +228,7 @@ export const specs = [
   ['Tests', '11 external modules'],
   ['Expansion', 'X1–X10 · Nano Y1–Y8'],
   ['Local controls', 'OLED port · 5 tactile switches'],
-  ['Indicators', 'PASS / FAIL / BUSY'],
+  ['Indicators', '3 LEDs · PASS / FAIL / BUSY'],
   ['Power', 'Separate sensor and servo inputs'],
 ];
 export const docs = [
@@ -253,7 +240,7 @@ export const docs = [
   [
     'Hardware overview',
     'Rev A is a shield. The Mega mates below J1–J7. Sensors, display, ESP32 and other external modules connect separately. The 3D part bodies represent approximate envelopes.',
-    '#explore',
+    '#hardware',
   ],
   [
     'Sensor connections',

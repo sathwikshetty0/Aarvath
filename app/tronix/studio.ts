@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { productPixelRatio } from '@/lib/product-resolution';
+import { demo } from './Film';
 import { sensors } from './data';
 import { makeModule, cable } from './modules';
 
@@ -24,13 +25,10 @@ function dispose(root: T.Object3D) {
     m.dispose();
   });
 }
-export function mount(
-  root: HTMLElement,
-  load: (p: number) => void,
-  mode: (m: string) => void,
-  change: (i: number) => void,
-) {
-  const canvas = root.querySelector('canvas')!;
+
+export function mount(root: HTMLElement, mode: (m: string) => void) {
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-label', 'TroniX Rev A interactive assembly');
   if (!canvas.getContext('webgl2', { alpha: true, antialias: true })) {
     mode('fallback');
     return () => {};
@@ -52,50 +50,51 @@ export function mount(
   const abort = new AbortController(),
     signal = abort.signal;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const coarse = matchMedia('(pointer: coarse)');
-  const sections = Array.from(
-    root.querySelectorAll<HTMLElement>('[data-scene]'),
-  );
-  const windows = sections.map(
-    (el) => el.querySelector<HTMLElement>('.tx-window')!,
-  );
-  const rail = root.querySelector<HTMLElement>('.tx-rail')!;
-  const footer = document.querySelector('footer');
-  const data = root.dataset;
-  const pins = Array.from(root.querySelectorAll<HTMLElement>('[data-leader]'));
-  const trace = windows[5].querySelector('span')!;
+
+  const stage = root.querySelector<HTMLElement>('.cx-stage')!;
   const sketch = root.querySelector<HTMLElement>('[data-step]')!;
-  const caps = Array.from(root.querySelectorAll<HTMLElement>('.tx-cap'));
-  const capOpacities = new Array(caps.length).fill('');
-  let current = -1,
+  const lab = root.querySelector<HTMLElement>('#lab')!;
+  // An additive sprite keeps LED halos local without a full-screen bloom pass.
+  const mask = document.createElement('canvas');
+  mask.width = mask.height = 64;
+  const ctx = mask.getContext('2d')!;
+  const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, '#fff');
+  gradient.addColorStop(0.25, '#ffffff66');
+  gradient.addColorStop(1, '#ffffff00');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 64, 64);
+  const halo = new T.Sprite(
+    new T.SpriteMaterial({
+      map: new T.CanvasTexture(mask),
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+    }),
+  );
+  halo.scale.setScalar(0.021);
+  scene.add(halo);
+  const pins = Array.from(root.querySelectorAll<HTMLElement>('[data-leader]'));
+  let lastLayer = -1,
+    current = -1,
     frame = 0,
     ready = false,
     start = 0,
     prev = 0,
     lastW = 0,
     lastH = 0,
-    lastLeft = NaN,
-    lastTop = NaN,
-    lastOrbit: boolean | null = null,
-    lastProgress = '',
-    lastTilt = '',
     lastSpread = -1,
     lastSelected = '',
     lastActive = -2,
     hover = '',
     spread = 0,
-    goal = 0;
+    lastReset = '';
   const target = v(),
     dir = v(),
     destination = v(),
-    prevDir = v(),
-    prevDirN = v(),
-    dirN = v(),
     vTmp = v(),
     vFrom = v(),
-    vTo = v(),
-    qTurn = new T.Quaternion(),
-    qEased = new T.Quaternion();
+    vTo = v();
   let environment: T.WebGLRenderTarget | undefined;
   const room = new RoomEnvironment(),
     generator = new T.PMREMGenerator(renderer);
@@ -123,9 +122,9 @@ export function mount(
   >();
   const board = new T.Group();
   scene.add(board);
-  const sheets = Array.from({ length: 4 }, (_, i) => {
+  const sheets = Array.from({ length: 5 }, (_, i) => {
     const tex = new T.TextureLoader().load(
-      '/tronix/layer' + i + '.png',
+      i === 4 ? '/tronix/board.png' : '/tronix/layer' + i + '.png',
       request,
     );
     tex.colorSpace = T.SRGBColorSpace;
@@ -138,7 +137,7 @@ export function mount(
         transparent: true,
         depthWrite: false,
         toneMapped: false,
-        color: [0x83bdff, 0x99d9df, 0x498bf6, 0xd1e9ff][i],
+        color: [0x83bdff, 0x99d9df, 0x498bf6, 0xd1e9ff, 0xffffff][i],
       }),
     );
     mesh.rotation.x = -Math.PI / 2;
@@ -147,11 +146,19 @@ export function mount(
     return mesh;
   });
   const modules = sensors.map((_, i) => makeModule(i));
-  const mega = makeModule(11).root,
-    esp = makeModule(12).root;
-  scene.add(mega, esp);
+
+  const mega = makeModule(11).root;
+  scene.add(mega);
+  modules.push(makeModule(12), makeModule(13), makeModule(14));
   modules.forEach((m) => scene.add(m.root));
-  const wires: T.Mesh[] = [];
+  const constellation = [12, 11, 7, 6, 8, 2, 13, 10, 9];
+  const wires = constellation.map((j, n) => {
+    const angle = (n * Math.PI * 2) / 9;
+    const end = v(0.15 * Math.cos(angle), 0.009, 0.12 * Math.sin(angle));
+    const line = cable(v(), end);
+    scene.add(line);
+    return { line, end, j };
+  });
   // D42 segments from Rev A, ordered from the J15 echo pad to J7.13.
   // The overlay projects the back-layer portion through the substrate.
   const points = [
@@ -171,7 +178,7 @@ export function mount(
   const overlay = new T.Mesh(
     new T.TubeGeometry(route, 160, 0.00032, 6, false),
     new T.MeshBasicMaterial({
-      color: 0x398bff,
+      color: 0x3b82f6,
       depthTest: false,
       transparent: true,
       toneMapped: false,
@@ -188,7 +195,6 @@ export function mount(
   );
   pulse.renderOrder = 10;
   scene.add(pulse, overlay);
-  let span = 0.16;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.load(
     '/tronix/rev-a.glb',
@@ -257,24 +263,12 @@ export function mount(
       parts.forEach((p) =>
         new T.Box3().setFromObject(p.group).getCenter(p.center),
       );
-      span = new T.Box3().setFromObject(board).getSize(v()).x;
-      for (const [i, j] of Array.from([0, 6, 7].entries())) {
-        const line = cable(
-          parts.get(sensors[j][0])!.center,
-          v((i - 1) * 0.062, 0.012, -0.092),
-        );
-        scene.add(line);
-        wires.push(line);
-      }
       ready = true;
       start = performance.now();
       mode('live');
       request();
     },
-    (e) => {
-      if (e.total && !signal.aborted)
-        load(Math.round((e.loaded / e.total) * 100));
-    },
+    undefined,
     () => {
       if (!signal.aborted) mode('fallback');
     },
@@ -290,139 +284,125 @@ export function mount(
     prev = now;
     const elapsed = (now - start) / 1000,
       time = reduced ? 0 : elapsed;
-    const h = innerHeight;
-    const rects = windows.map((el) => el.getBoundingClientRect());
-    let i = rects.findIndex((r) => r.top <= h * 0.52 && r.bottom >= h * 0.48);
-    if (i < 0)
-      i = rects.findIndex((r) => r.bottom > 56 && r.top < h * 0.88);
-    if (data.wide === 'true') i = 6;
-    const footerInView = footer ? footer.getBoundingClientRect().top < h : false;
-    const off = i < 0;
-    rail.hidden = off || i >= 11 || footerInView;
-    canvas.hidden = off || !ready;
-    if (off) {
+
+    if (!ready) return;
+    // A single renderer follows the active slot, including the inline lab and dialog.
+    const slots = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-scene]'),
+    );
+    const visible = slots.filter((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.height > 0 && rect.bottom > 55 && rect.top < innerHeight;
+    });
+    const distance = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return Math.abs(r.top + r.height / 2 - innerHeight / 2);
+    };
+    const slot =
+      root.dataset.viewer === 'true'
+        ? slots.find((el) => el.dataset.scene === '6')
+        : root.dataset.wide === 'true'
+          ? visible.find((el) => el.dataset.scene === '7')
+          : visible.sort((a, b) => distance(a) - distance(b))[0];
+    if (!slot) {
       controls.enabled = false;
+      current = -1;
       return;
     }
-    const prevI = current;
-    const entered = prevI !== i;
+    const i = Number(slot.dataset.scene),
+      film = i === 0,
+      viewer = i === 6,
+      testing = i === 7;
+    const data = testing ? lab.dataset : slot.dataset;
+    const entered = current !== i;
     if (entered) {
       current = i;
-      change(i);
       hover = '';
+      slot.prepend(canvas);
     }
-    const sec = sections[i].getBoundingClientRect();
-    const t =
-      i === 11
-        ? clamp(1 - sec.top / h, 0, 1)
-        : clamp(
-            -sec.top /
-              Math.max(
-                1,
-                sec.height - sections[i].firstElementChild!.clientHeight,
-              ),
-            0,
-            1,
-          );
-    const p = reduced ? (i === 3 || i === 11 ? 1 : i === 0 ? 0 : 0.58) : t;
-    const prog = (100 * (i + t)) / sections.length + '%';
-    if (prog !== lastProgress) {
-      rail.style.setProperty('--progress', prog);
-      lastProgress = prog;
-    }
-    if (!ready) return;
-    if (entered) windows[3].classList.toggle('drawn', i === 3);
-    const rect = rects[i],
-      w = Math.round(rect.width),
-      height = Math.round(rect.height),
-      left = Math.round(rect.left),
-      top = Math.round(rect.top);
+    const w = slot.clientWidth,
+      height = slot.clientHeight,
+      a = w / height,
+      mobile = w < 800 && height > w;
     if (!w || !height) return;
-
-    const mobile = innerWidth < 850 || coarse.matches;
-    edge.visible = !mobile;
-    rim.intensity = mobile ? 2.85 : 2.5;
-
-    const orbit = i === 6 && data.orbit === 'true';
-    controls.enabled = orbit;
-    if (left !== lastLeft || top !== lastTop) {
-      canvas.style.transform = `translate3d(${left}px, ${top}px, 0)`;
-      lastLeft = left;
-      lastTop = top;
-    }
-    if (orbit !== lastOrbit) {
-      canvas.style.pointerEvents = orbit ? 'auto' : 'none';
-      canvas.style.touchAction = orbit ? 'none' : 'auto';
-      lastOrbit = orbit;
-    }
-    if (lastW !== w || lastH !== height) {
-      canvas.style.width = w + 'px';
-      canvas.style.height = height + 'px';
+    const resize = w !== lastW || height !== lastH;
+    if (resize) {
       renderer.setDrawingBufferSize(
         w,
         height,
-        Math.min(productPixelRatio(w, height, 1.75), mobile ? 1.25 : 1.75),
+        productPixelRatio(w, height, mobile ? 1.25 : 1.65),
       );
       lastW = w;
       lastH = height;
     }
-    const a = w / height;
-    cam.aspect = a;
-    const z = (l: number, r: number) => s(p, l, r);
-    const layer = Number(data.layer),
-      sensor = Number(data.sensor);
-    goal =
-      i === 3
-        ? data.manual === 'null'
-          ? z(0.06, 0.82)
-          : Number(data.manual === 'true')
-        : i === 6
-          ? Number(data.open === 'true')
-          : i === 11
-            ? 1 - z(0.08, 0.72)
-            : 0;
-    const snap =
-      reduced ||
-      prevI < 0 ||
-      Math.abs(i - prevI) > 1 ||
-      i === 4 ||
-      prevI === 4;
-    const k = snap ? 1 : 1 - Math.exp(-dt * 14);
+    const progressTime = film ? Number(stage.dataset.t) : 0;
+    const t =
+      film && reduced
+        ? [0, 1, 3, 5, 5.8, 6.6, progressTime, progressTime, 10, 12, 13.7][
+            Number(stage.dataset.stage)
+          ]
+        : progressTime;
+    const z = (l: number, r: number) => s(t, l, r);
+    const hero = film ? 1 - z(0, 1) : 0,
+      macro = z(5.18, 6.04) - z(7, 7.48),
+      phone = z(9.34, 9.95) - z(12.38, 13.1);
+    const network = z(12.65, 13.65) - z(14.12, 14.95);
+    const demoStage = film && t >= 7.25 && t < 8.25;
+    const sensor = testing
+      ? Number(data.sensor)
+      : demoStage
+        ? demo(t).index
+        : Number(stage.dataset.phone);
+    const layer = Number(data.layer || 0),
+      stack = i === 4 || (viewer && data.view === 'Layers');
+    const goal = film
+      ? z(1.55, 2.65) - z(4.22, 5.1)
+      : viewer
+        ? Number(data.open) / 100
+        : 0;
+    const k = reduced || entered ? 1 : 1 - Math.exp(-dt * 14);
     spread = lerp(spread, goal, k);
     if (Math.abs(goal - spread) < 0.0005) spread = goal;
     const pos = (id: string, out = v()) => {
       const item = parts.get(id)!;
       return out.copy(item.center).add(item.group.position);
     };
+    const focus = Math.min(2, Math.floor((t - 1.8) / 0.9));
     const selected =
-      (i === 6
+      (viewer && !stack
         ? hover || data.focus
-        : i === 7
+        : testing
           ? sensors[sensor][0]
-          : i === 8
-            ? 'J16'
-            : i === 9
-              ? sketch.dataset.ref
-              : i === 10
-                ? data.pinout
-                : i === 2
-                  ? ['J15', 'D2', 'J22'][Math.min(2, Math.floor(p * 3))]
-                  : '') || '';
-    const status =
-      i === 0
-        ? 'BUSY'
-        : i === 5 && p > 0.84
-          ? 'PASS'
-          : i === 7
-            ? data.status
-            : i === 8
-              ? data.batch
-              : i === 9
-                ? sketch.dataset.led
-                : i === 11
-                  ? ['BUSY', 'FAIL', 'PASS'][Math.min(2, Math.floor(p * 3))]
-                  : '';
-    board.visible = i !== 4;
+          : i === 9
+            ? sketch.dataset.ref
+            : i === 10
+              ? data.pinout
+              : i === 1
+                ? data.tech
+                : film && t >= 1.8 && t < 4.5
+                  ? ['J8', 'U1', 'D3'][focus]
+                  : phone || demoStage
+                    ? sensors[sensor][0]
+                    : t >= 8.25 && t < 9.6
+                      ? 'J15'
+                      : '') || '';
+    const status = film
+      ? stage.dataset.led ||
+        (t < 0.65
+          ? 'BUSY'
+          : t >= 4.5 && t < 5.55
+            ? ['BUSY', 'FAIL', 'PASS'][Math.floor((t - 4.5) / 0.35)]
+            : t > 12.75
+              ? 'PASS'
+              : '')
+      : testing
+        ? data.status
+        : i === 9
+          ? sketch.dataset.led
+          : i === 11
+            ? 'PASS'
+            : '';
+    board.visible = !stack;
     const active = ['PASS', 'FAIL', 'BUSY'].indexOf(status || '');
     if (spread !== lastSpread) {
       parts.forEach(({ group, lift }) => {
@@ -441,220 +421,180 @@ export function mount(
       };
       if (lastSelected) setEmissive(lastSelected, 0, 0.72);
       if (lastActive >= 0) setEmissive('D' + (lastActive + 1), 0, 0.72);
-      if (selected) setEmissive(selected, 0x267aff, 0.72);
+      if (selected) setEmissive(selected, 0x3b82f6, 0.72);
       if (active >= 0)
-        setEmissive('D' + (active + 1), [0x26ff75, 0xff2636, 0xff8900][active], 2.8);
+        setEmissive(
+          'D' + (active + 1),
+          [0x26ff75, 0xff2636, 0xffce26][active],
+          2.8,
+        );
       lastSelected = selected;
       lastActive = active;
     }
-    for (let j = 0; j < caps.length; j++) {
-      const op = p * 3 >= j ? '1' : '.32';
-      if (capOpacities[j] !== op) {
-        caps[j].style.opacity = op;
-        capOpacities[j] = op;
-      }
-    }
+
     sheets.forEach((sheet, j) => {
-      sheet.visible = i === 4 && (!layer || layer === j + 1);
-      sheet.position.y = layer
-        ? 0
-        : (1.5 - j) * 0.029 * (0.35 + 0.65 * z(0, 0.65));
-      sheet.material.opacity = layer ? 1 : 0.78;
+      sheet.visible = stack && (layer ? layer === j + 1 : j < 4);
+      sheet.position.y = layer ? 0 : (1.5 - j) * 0.029;
+      sheet.material.opacity = layer ? 1 : 0.82;
     });
-    const travel = clamp((p - 0.08) / 0.66, 0, 1);
-    overlay.visible = pulse.visible = i === 5 || i === 0 || i === 11;
-    const progress =
-      i === 5
-        ? travel
-        : i === 11
-          ? p
-          : reduced
-            ? 1
-            : Math.min(1, elapsed / 2.2);
-    overlay.visible =
-      overlay.visible &&
-      (i !== 0 || elapsed < 2.2) &&
-      (i !== 11 || p < 0.99) &&
-      (!reduced || i === 5);
-    pulse.visible = overlay.visible;
-    const end = Math.floor(progress * 160);
-    const tail = i === 5 ? 0 : Math.max(0, end - 32);
+    const travel = clamp((t - 6.04) / 1.05, 0, 1);
+    const progress = t > 5 ? travel : Math.min(1, elapsed / 2.2);
+    overlay.visible = pulse.visible =
+      film &&
+      ((t >= 6.04 && t < 7.25) || (t < 0.65 && !reduced && elapsed < 2.2));
+    const end = Math.floor(progress * 160),
+      tail = t > 5 ? 0 : Math.max(0, end - 32);
     overlay.geometry.setDrawRange(tail * 36, (end - tail) * 36);
-    overlay.material.opacity = i === 5 ? 0.95 : 0.7 * (1 - progress);
+    overlay.material.opacity = t > 5 ? 0.95 : 0.7 * (1 - progress);
     pulse.position.copy(route.getPoint(progress));
-    const caption =
-      p < 0.08
-        ? 'J15.4 / ECHO'
-        : p < 0.74
-          ? travel < via
-            ? 'D42 / Front signal'
-            : 'D42 / Back signal · projected'
-          : p < 0.84
-            ? 'J7.13 / Mega processing'
-            : p < 0.93
-              ? 'D1 / PASS · simulated'
-              : 'J16 / Wireless result · simulated';
-    if (i === 5 && trace.textContent !== caption) trace.textContent = caption;
     const ledId = ['D1', 'D2', 'D3'][active];
     light.position.copy(
-      i === 5 && p < 0.8 ? pulse.position : pos(ledId || selected || 'D3', vTmp),
+      macro ? pulse.position : pos(ledId || selected || 'D3', vTmp),
     );
     light.position.y += 0.01;
-    light.color.set(ledId ? [0x36ff85, 0xff3021, 0xff7800][active] : 0x3b82f6);
-    light.intensity = ledId || selected || i === 5 ? 0.00065 : 0;
+    light.color.set(ledId ? [0x36ff85, 0xff3021, 0xffce26][active] : 0x3b82f6);
+    light.intensity = ledId || selected || macro ? 0.00065 : 0;
+    halo.visible = active >= 0;
+    halo.material.color.copy(light.color);
+    halo.material.opacity = reduced
+      ? 0.64
+      : active === 2
+        ? 0.66 + 0.22 * Math.sin(time * 8)
+        : 0.72;
+    halo.position.copy(light.position);
+    halo.position.y -= 0.004;
     target.set(0, 0, 0);
     dir.set(-0.4, 0.83, 0.74);
-    let size = span * 1.52;
-    const power =
-      i === 0 && !reduced ? (1 - z(0, 0.84)) * (1 - s(elapsed, 0.28, 2.45)) : 0;
-    if (i === 0) {
-      target.lerp(pos('D3', vTmp), power);
-      size *= 1 - 0.77 * power;
-      dir.x += p * 0.48 + 0.04 * Math.sin(time * 0.5);
-      dir.y -= power * 0.5;
-    }
-    if (i === 1) {
-      size *= 1.15;
-      dir.set(0.14, 1, 0.39);
-      target.z = -0.014;
-    }
-    if (i === 2) dir.set(-0.69 + p * 1.32, 0.77, 0.72);
-    if (i === 3 || i === 11) {
-      dir.set(0.32 + (i === 11 ? 0.48 * p : 0), 0.37 + (1 - spread) * 0.42, 1);
-      target.y = 0.014 * spread;
-      size *= 1 + 0.16 * spread + (i === 11 ? p * 0.06 : 0);
-    }
-    if (i === 4) {
+    let size = 0.225 / Math.min(a, 1.22),
+      dx = 0,
+      dy = 0;
+    if (film) {
+      const power = reduced ? 0 : hero * (1 - s(elapsed, 0.2, 2.1));
+      const reveal = z(0, 1.45),
+        flat = z(4.2, 5.15);
       dir.set(
-        layer ? 0 : 0.21 * z(0, 0.6),
-        1,
-        layer ? 0.001 : 0.48 + 0.94 * z(0, 0.65),
+        -0.42 + reveal * 0.86 - 0.44 * flat,
+        0.87 - spread * 0.49 + 0.13 * flat,
+        0.76 + 0.24 * spread - 0.759 * flat,
       );
-      size = span * (layer ? 1.14 : 1.49);
-    }
-    if (i === 5) {
+      dir.lerp(v(0.19, 0.68, 0.78), macro);
+      dir.lerp(v(-0.31, 1, 0.51), z(7.05, 7.6));
+      target.y = 0.014 * spread;
+      target.lerp(pos('D3', vTmp), power);
       target
-        .copy(pulse.position)
-        .lerp(pos('D1', vTmp), z(0.74, 0.85))
-        .lerp(pos('J16', vTo), z(0.9, 1));
-      dir.set(0.17 * Math.sin(p * 6), 1, 0.38);
-      size = 0.047 + 0.037 * Math.sin(p * Math.PI);
+        .lerp(pos('J7', vTmp), macro)
+        .lerp(pulse.position, macro * z(5.73, 6.24));
+      size = lerp(
+        Math.max(0.258, 0.22 / a) + spread * 0.042,
+        mobile ? Math.max(0.42, 0.235 / a) : Math.max(0.25, 0.455 / a),
+        hero,
+      );
+      size = lerp(size, 0.046, power);
+      size = lerp(size, 0.043 + 0.023 * Math.sin(Math.PI * travel), macro);
+      dx = mobile ? 0 : 0.218 * hero;
+      dy = lerp(0.09, mobile ? 0.177 : 0.003, hero);
+      const close = z(7.08, 7.46) - z(8.1, 8.53);
+      target.lerp(v(0, 0.01, -0.102), close);
+      size = lerp(size, Math.max(0.11, 0.078 / a), close);
+      size += phone * (mobile ? 0.3 : 0.1) + network * Math.max(0.25, 0.25 / a);
+      dx -= mobile ? 0 : 0.17 * phone;
+      dy -= mobile ? 0.245 * phone : 0;
     }
-    if (i === 6) {
-      dir.set(0, 1, 0.5);
+    if (stack) {
+      dir.set(layer ? 0 : 0.21, 1, layer ? 0.001 : 1.42);
+      size = (layer ? 0.18 : 0.26) / Math.min(a, 1.2);
+    }
+    if (i === 1 || i === 9) {
+      pos(selected || 'D1', target);
+      dir.set(0.22, 1, 0.62);
+      size = (i === 9 ? 0.083 : 0.115) / Math.min(a, 1.2);
+    }
+    if (i === 2) {
+      dir.set(-0.55, 0.54, 0.85);
+      target.y = -0.012;
+    }
+    if (i === 10) {
+      dir.set(0, 1, 0.0001);
+      size = Math.max(0.14, 0.175 / a);
+    }
+    if (viewer && !stack) {
+      dir.set(0.12, 1, 0.52 + goal);
       if (data.view === 'Top') dir.set(0, 1, 0.001);
-      if (data.view === 'Bottom') dir.set(0, -1, 0.001);
+      if (data.view === 'Front') dir.set(0, 0.38, 1);
+      if (data.view === 'Back') dir.set(0, -1, 0.001);
       if (data.focus) {
         pos(data.focus, target);
         size = 0.087;
       }
-      if (spread) {
-        dir.z += spread;
-        target.y += 0.008 * spread;
-      }
+      target.y += 0.012 * goal;
     }
-    if (i === 7) {
-      dir.set(0.04, 1, 0.45);
-      target.z = -0.031;
-      size = 0.25;
+    if (testing) {
+      dir.set(0.03, 1, 0.38);
+      target.z = -0.03;
+      size = Math.max(0.208, 0.211 / a);
     }
-    if (i === 8) {
-      const approach = reduced ? 1 : clamp(1 - sec.top / h, 0, 1);
-      dir.set(0.26, 1, 0.5);
-      pos('J16', vTmp);
-      vTmp.x -= 0.03;
-      vTmp.z -= 0.004;
-      target.lerp(vTmp, approach);
-      size = lerp(0.24, 0.122, approach);
-      const tilt = reduced ? '0deg' : clamp(sec.top / h, 0, 1) * 35 + 'deg';
-      if (tilt !== lastTilt) {
-        root.style.setProperty('--tilt', tilt);
-        lastTilt = tilt;
-      }
-    }
-    if (i === 9) {
-      pos(selected || 'D1', target);
-      size = 0.083;
-      dir.set(0.22, 1, 0.62);
-    }
-    if (i === 10) {
-      dir.set(0, 1, 0.0001);
-      size = 0.18;
-    }
-    const radius =
-      size / Math.min(a, 1.24) / (2 * Math.tan((cam.fov * Math.PI) / 360));
+    const orbit = viewer || testing;
+    controls.enabled = orbit;
+    canvas.style.pointerEvents = orbit ? 'auto' : 'none';
+    cam.clearViewOffset();
+    cam.aspect = a;
+    const radius = size / (2 * Math.tan((cam.fov * Math.PI) / 360));
     destination.copy(dir).normalize().multiplyScalar(radius).add(target);
-    // Orbit between opposite faces without crossing the substrate.
-    if (i === 6 && !orbit && !reduced && !entered) {
-      prevDir.copy(cam.position).sub(controls.target);
-      if (prevDir.lengthSq() > 0) {
-        prevDirN.copy(prevDir).normalize();
-        dirN.copy(dir).normalize();
-        qTurn.setFromUnitVectors(prevDirN, dirN);
-        qEased.identity().slerp(qTurn, k);
-        controls.target.lerp(target, k);
-        cam.position
-          .copy(
-            prevDir
-              .applyQuaternion(qEased)
-              .setLength(lerp(prevDir.length(), radius, k)),
-          )
-          .add(controls.target);
-        cam.lookAt(controls.target);
-      }
-    } else if (!orbit) {
-      controls.target.lerp(target, k);
-      cam.position.lerp(destination, k);
-      cam.lookAt(controls.target);
+    if (
+      !orbit ||
+      entered ||
+      resize ||
+      lastReset !== root.dataset.reset ||
+      lastLayer !== layer
+    ) {
+      controls.target.copy(target);
+      cam.position.copy(destination);
+      cam.lookAt(target);
+      if (orbit) controls.update();
+      lastReset = root.dataset.reset || '';
+      lastLayer = layer;
     }
+    if (film) cam.setViewOffset(w, height, -w * dx, -height * dy, w, height);
     cam.near = Math.max(
-      0.001,
+      0.0003,
       cam.position.distanceTo(controls.target) * 0.025,
     );
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
-    const moving =
-      !orbit &&
-      (cam.position.distanceTo(destination) > 0.00005 ||
-        controls.target.distanceTo(target) > 0.00005);
     mega.visible = i === 2;
-    mega.position.set(-0.029, -0.052 + 0.036 * z(0, 0.65), 0.003);
-    esp.visible = i === 8;
-    esp.position.set(-0.116, 0.006, -0.033);
+    mega.position.set(-0.029, -0.03, 0.003);
     modules.forEach((m, j) => {
-      const n = [0, 6, 7].indexOf(j);
       m.root.visible =
-        (i === 1 && n >= 0) ||
-        (i === 7 && sensor === j) ||
+        ((testing || demoStage) && j === sensor) ||
         (i === 9 && j === 8 && selected === 'J20');
       if (!m.root.visible) return;
-      if (i === 1) {
-        m.root.position.set(
-          (n - 1) * (0.062 + 0.022 * (1 - p)),
-          0.012 + 0.03 * (1 - p),
-          -0.092 + (n === 1 ? -0.018 : 0.025) * (1 - p),
-        );
-        m.root.rotation.y = (n - 1) * (1 - p) * 1.1;
-      } else {
-        m.root.rotation.y = 0;
-        if (i === 7) {
-          m.root.position.set(0, 0.009, -0.091);
-        } else {
-          m.root.position.set(target.x, target.y + 0.015, target.z + 0.02);
-        }
-        m.animate(
-          i === 7
-            ? Number(data.value)
+      m.root.scale.setScalar(0.001);
+      m.root.position.set(0, 0.009, -0.091);
+      if (i === 9)
+        m.root.position.set(target.x, target.y + 0.015, target.z + 0.02);
+      m.animate(
+        testing
+          ? Number(data.value)
+          : demoStage
+            ? demo(t).value
             : parseFloat(sketch.dataset.angle || '0'),
-          time,
-        );
-      }
+        time,
+        testing && data.fault === 'true',
+      );
     });
-    wires.forEach((wire) => {
-      wire.visible = i === 1 && p > 0.86;
+    wires.forEach(({ line, end, j }) => {
+      line.visible = network > 0.01;
+      if (!line.visible) return;
+      const external = modules[j].root;
+      external.visible = true;
+      external.position.copy(end);
+      external.scale.setScalar(0.001 * network);
+      line.geometry.setDrawRange(0, 36 * Math.floor(18 * network));
+      line.material.emissive.set(0x3b82f6);
+      line.material.emissiveIntensity = 0.35 + 0.3 * Math.sin(time * 3 + j);
     });
     if (i === 7 && selected) {
-      const link = windows[7].querySelector<SVGSVGElement>('.tx-link');
+      const link = slot.querySelector<SVGSVGElement>('.tx-link');
       if (link) {
         link.dataset.connector = selected;
         vFrom.copy(modules[sensor].root.position).project(cam);
@@ -702,7 +642,7 @@ export function mount(
         el.style.top = clamp(y, 16, height - 16) + 'px';
       } else {
         const tx = (0.17 + (n % 3) * 0.33) * w,
-          ty = n < 3 ? height * 0.11 : height * 0.89;
+          ty = n < 3 ? height * 0.32 : height * 0.81;
         el.style.left = tx + 'px';
         el.style.top = ty + 'px';
         const line = el.querySelector('i')!;
@@ -710,21 +650,24 @@ export function mount(
         line.style.transform = 'rotate(' + Math.atan2(y - ty, x - tx) + 'rad)';
       }
     };
-    if (i === 3) pins.forEach((el, n) => project(el, el.dataset.leader!, n));
-    if (i === 6)
-      windows[6]
+
+    if (film)
+      pins.forEach((el, n) => {
+        el.hidden = t < 1.92 || t > 4.42 || n % 3 !== focus;
+        if (!el.hidden) project(el, el.dataset.leader!, n);
+      });
+    if (viewer)
+      slot
         .querySelectorAll<HTMLElement>('[data-pin]')
         .forEach((el) => project(el, el.dataset.pin!, 0));
     renderer.toneMappingExposure =
-      (i === 0 && !reduced ? 0.12 + 0.83 * s(elapsed, 0, 1.3) : 0.95) *
-      (selected && i === 6 ? 0.76 : 1);
+      film && !reduced && t < 0.65 ? 0.035 + 0.92 * s(elapsed, 0, 1.3) : 0.95;
     renderer.render(scene, cam);
     if (
-      !reduced &&
-      (moving ||
-        spread !== goal ||
-        (i === 0 && elapsed < (mobile ? 2.6 : 5)) ||
-        (i === 7 && sensor === 7))
+      spread !== goal ||
+      (!reduced &&
+        ((film && (elapsed < 2.4 || network || demoStage)) ||
+          (testing && (sensor === 7 || data.status === 'BUSY'))))
     )
       request();
   }
@@ -733,6 +676,12 @@ export function mount(
     attributes: true,
     attributeFilter: [
       'data-mode',
+      'data-t',
+      'data-phone',
+      'data-reset',
+      'data-tech',
+      'data-fault',
+      'data-viewer',
       'data-view',
       'data-sensor',
       'data-port',
@@ -743,9 +692,7 @@ export function mount(
       'data-status',
       'data-value',
       'data-layer',
-      'data-orbit',
-      'data-manual',
-      'data-batch',
+      'data-stage',
       'data-led',
       'data-step',
       'data-ref',
@@ -754,8 +701,10 @@ export function mount(
     subtree: true,
     childList: true,
   });
+
   const resize = new ResizeObserver(request);
-  windows.forEach((el) => resize.observe(el));
+  root.querySelectorAll('[data-scene]').forEach((el) => resize.observe(el));
+  resize.observe(root);
   function focus(e: Event) {
     const id = (e.target as HTMLElement).dataset.pin || '';
     if (id !== hover) {
@@ -792,6 +741,9 @@ export function mount(
     refresh.disconnect();
     resize.disconnect();
     cancelAnimationFrame(frame);
+    halo.material.map?.dispose();
+    halo.material.dispose();
+    canvas.remove();
     controls.dispose();
     dispose(scene);
     environment?.dispose();

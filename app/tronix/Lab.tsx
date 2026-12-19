@@ -10,8 +10,10 @@ export function useBench() {
       old.map((r, j) => (i === j ? { ...r, status: 'READY', ...patch } : r)),
     );
   }
-  function start(all: boolean) {
-    const i = all ? 0 : index;
+  function start(all: boolean, selected = index) {
+    if (task) return;
+    const i = all ? 0 : selected;
+    select(i);
     set((old) =>
       old.map((r, j) => ({
         ...r,
@@ -38,20 +40,30 @@ export function useBench() {
               : r,
         ),
       );
+      if (next >= 0) select(next);
       queue(next < 0 ? null : { i: next, all });
     }, 700);
     return () => clearTimeout(id);
   }, [task]);
   const motion = rows[2].value;
   useEffect(() => {
-    if (motion) {
-      const id = setTimeout(() => update(2, { value: 0 }), 3000);
+    if (motion && task?.i !== 2) {
+      const id = setTimeout(
+        () =>
+          set((old) => old.map((r, j) => (j === 2 ? { ...r, value: 0 } : r))),
+        3000,
+      );
       return () => clearTimeout(id);
     }
-  }, [motion]);
-  return { rows, index, select, task, start, abort, update };
+  }, [motion, task?.i]);
+  function reset() {
+    queue(null);
+    set(sensors.map((_, i) => initial(i)));
+    select(7);
+  }
+  return { reset, rows, index, select, task, start, abort, update };
 }
-type Bench = ReturnType<typeof useBench>;
+export type Bench = ReturnType<typeof useBench>;
 function Status({ value }: { value: string }) {
   return <b data-result={value}>{value}</b>;
 }
@@ -102,8 +114,6 @@ export function Lab({ bench: b }: { bench: Bench }) {
   };
   return (
     <div>
-      <small>08 / Interactive simulation</small>
-      <h2>Virtual lab</h2>
       <fieldset disabled={!!task}>
         <select
           aria-label="Sensor"
@@ -116,7 +126,7 @@ export function Lab({ bench: b }: { bench: Bench }) {
             </option>
           ))}
         </select>
-        <p>{principle}</p>
+        <div className="tx-note">{principle}</div>
         {(i === 3 || i === 4) && (
           <meter
             aria-label="Simulated moisture"
@@ -205,10 +215,10 @@ export function Lab({ bench: b }: { bench: Bench }) {
           />{' '}
           Simulate fault
         </label>
-        <button className="tx-primary" onClick={() => b.start(false)}>
+        <button className="cx-primary" onClick={() => b.start(false)}>
           Start test
         </button>
-        <button onClick={() => change(initial(i))}>Reset</button>
+        <button onClick={() => change(initial(i))}>Reset input</button>
       </fieldset>
       <p className="tx-note">
         {name} · {bus}
@@ -218,29 +228,78 @@ export function Lab({ bench: b }: { bench: Bench }) {
     </div>
   );
 }
-export function Dashboard({ bench: b }: { bench: Bench }) {
+export function Dashboard({
+  bench: b,
+  phone = false,
+}: {
+  bench: Bench;
+  phone?: boolean;
+}) {
+  const [phase, advance] = useState(0);
+  useEffect(() => {
+    advance(0);
+    if (!b.task) return;
+    const interval = setInterval(() => advance((n) => Math.min(4, n + 1)), 135);
+    return () => clearInterval(interval);
+  }, [b.task]);
   const count = (status: string) =>
     b.rows.filter((r) => r.status === status).length;
   const pass = count('PASS'),
     fail = count('FAIL');
   return (
-    <div className="tx-phone">
-      <small>TroniX / Sensor Tester</small>
-      <p>● Controller connected · Simulated</p>
-      <button
-        disabled={!!b.task}
-        className="tx-primary"
-        onClick={() => b.start(true)}
-      >
-        TEST ALL
-      </button>
-      <button disabled={!b.task} onClick={b.abort}>
-        ABORT
-      </button>
-      <progress max={11} value={pass + fail} />
+    <div
+      className={phone ? 'cx-phone tx-panel' : 'tx-panel'}
+      id={phone ? undefined : 'dashboard'}
+    >
+      <small>
+        {phone
+          ? 'TroniX / Sensor Tester · Controller connected'
+          : 'Live readings / 11 modules'}{' '}
+        · Simulated
+      </small>
+      <div className="cx-tabs">
+        <button
+          disabled={!!b.task}
+          className="cx-primary"
+          aria-pressed={!!b.task?.all}
+          onClick={() => b.start(true)}
+        >
+          TEST ALL
+        </button>
+        <button disabled={!b.task} onClick={b.abort}>
+          ABORT
+        </button>
+        {!phone && <button onClick={b.reset}>RESET</button>}
+      </div>
+      {phone && (
+        <label className="tx-fault">
+          <input
+            type="checkbox"
+            disabled={!!b.task}
+            checked={b.rows[7].fault}
+            onChange={(e) => b.update(7, { fault: e.target.checked })}
+          />{' '}
+          Simulate missing echo
+        </label>
+      )}
+      <progress aria-label="Completed tests" max={11} value={pass + fail} />
       <div role="status">
         {b.task ? 'BUSY' : pass + fail === 11 ? 'COMPLETE' : 'READY'} · {pass}{' '}
         passed · {fail} failed
+        {b.task && (
+          <div>
+            {sensors[b.task.i][1]} /{' '}
+            {
+              [
+                'Test initiation',
+                'Communication',
+                'Acquisition',
+                'Validation',
+                'Result',
+              ][phase]
+            }
+          </div>
+        )}
       </div>
       <table>
         <thead>
@@ -248,15 +307,33 @@ export function Dashboard({ bench: b }: { bench: Bench }) {
             <th>Sensor</th>
             <th>Live</th>
             <th>Result</th>
+            <th>Test</th>
           </tr>
         </thead>
         <tbody>
           {b.rows.map((r, i) => (
-            <tr key={i}>
-              <td>{sensors[i][1]}</td>
+            <tr key={i} data-selected={b.index === i}>
+              <td>
+                <button
+                  disabled={!!b.task}
+                  aria-pressed={b.index === i}
+                  onClick={() => b.select(i)}
+                >
+                  {sensors[i][1]}
+                </button>
+              </td>
               <td>{reading(i, r)}</td>
               <td>
                 <Status value={r.status} />
+              </td>
+              <td>
+                <button
+                  disabled={!!b.task}
+                  aria-label={'Test ' + sensors[i][1]}
+                  onClick={() => b.start(false, i)}
+                >
+                  Test
+                </button>
               </td>
             </tr>
           ))}

@@ -22,9 +22,20 @@ test('TroniX simulation, faults, dashboard and examples work without WebGL', asy
     result = lab.locator('.tx-output [data-result]');
   const button = (name: string) =>
     page.getByRole('button', { name, exact: true });
+  await expect(page.locator('#faq + #lab + #contact')).toHaveCount(1);
+  await expect(lab.locator('tbody tr')).toHaveCount(11);
+  await button('Fullscreen').click();
+  await expect(page.locator('[data-wide=true]')).toHaveCount(1);
+  await button('Test DHT11').click();
+  await expect(select).toHaveValue('6');
+  await expect(result).toHaveText('PASS');
+  await button('RESET').click();
+  await expect(select).toHaveValue('7');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-wide=false]')).toHaveCount(1);
   for (let i = 0; i < 11; i++) {
     await select.selectOption(String(i));
-    await lab.getByRole('button', { name: 'Reset' }).click();
+    await lab.getByRole('button', { name: 'Reset input' }).click();
     if (i === 2) await button('Trigger motion').click();
     if (i === 10) {
       await button('Send').click();

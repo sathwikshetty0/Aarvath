@@ -10,6 +10,8 @@ export interface ProcessStageData {
 
 export interface FocusCardData {
   href?: string;
+  category?: string;
+  description?: string;
   id: string;
   title: string;
   status: FocusCardStatus;

@@ -18,6 +18,8 @@ export const focusCards: FocusCardData[] = [
   {
     id: 'tronix',
     title: 'TroniX',
+    category: 'Embedded electronics',
+    description: 'An integrated platform for sensor testing, hardware diagnostics and experimentation.',
     status: 'Prototype',
     visual: '/tronix/card.jpg',
     href: '/tronix/',

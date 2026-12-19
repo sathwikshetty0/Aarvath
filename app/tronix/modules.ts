@@ -84,6 +84,18 @@ export function makeModule(index: number) {
         box(-18 + j * 2.54, -2, z, 0.7, 10, 0.7, 0xc89b51);
     }
     for (let j = 0; j < 6; j++) box(20, 1, -7 + j * 2.5, 6, 0.2, 0.6, 0xc89b51);
+  } else if (index === 13) {
+    box(0, 0, 0, 44, 1.5, 18, 0x194a93);
+    box(-17, 3, 0, 9, 6, 8, silver);
+    box(2, 1.8, 0, 8, 2, 8, black).rotation.y = 0.785;
+    for (const z of [-7, 7])
+      for (let j = 0; j < 15; j++)
+        box(-18 + j * 2.54, 0, z, 0.65, 8, 0.65, 0xe3af4f);
+  } else if (index === 14) {
+    box(0, 0, 0, 28, 1.5, 26, 0x184291);
+    box(0, 2, 0, 26, 2, 18, black);
+    for (let j = 0; j < 3; j++)
+      box(-3, 3.2, -5 + j * 4, 14 - j * 3, 0.3, 0.7, 0x8ddbff);
   } else if (index === 8) {
     box(0, 0, 0, 23, 21, 12, 0x174dac);
     box(0, 4, 0, 32, 2, 12, 0x22499d);
@@ -125,12 +137,12 @@ export function makeModule(index: number) {
       }
     }
   }
-  const object = box(0, 7, -25, 22, 14, 2, 0x428bff);
+  const object = box(0, 7, -25, 22, 14, 2, 0x619fff);
   object.visible = index === 1 || index === 7;
   const waves = [0, 1, 2].map((j) => {
     const m = solid(
       new T.TorusGeometry(5 + j * 3, 0.28, 6, 30, Math.PI),
-      0x428bff,
+      0x619fff,
       0,
       5,
       -12,
@@ -141,10 +153,39 @@ export function makeModule(index: number) {
   });
   return {
     root,
-    animate(value: number, t: number) {
+    animate(value: number, t: number, fault = false) {
       horn.rotation.y = (-value * Math.PI) / 180;
       object.position.z = -15 - value * (index === 1 ? 0.6 : 0.18);
-      waves.forEach((w, j) => w.scale.setScalar(0.6 + ((t + j * 0.33) % 1)));
+
+      waves.forEach((w, j) => {
+        const phase = (t * 1.2 + j / 3) % 2;
+        w.visible = index === 7 && (!fault || phase < 1);
+        const fraction = 1 - Math.abs(phase - 1);
+        w.position.z = -10 + (object.position.z + 10) * fraction;
+        w.scale.setScalar(0.35 + 0.5 * fraction);
+        w.material.emissive.set(phase < 1 ? 0x3b82f6 : 0x99d9df);
+      });
+      const strength =
+        [
+          value / 100,
+          Number(value < 15),
+          value,
+          value / 100,
+          value / 100,
+          value / 100,
+          value / 50,
+          0,
+          0,
+          (value - 850) / 250,
+          value,
+        ][index] || 0;
+      for (const [color, m] of Array.from(mats))
+        if (color !== silver && color !== 0x619fff) {
+          m.emissive.set(fault ? 0xff1822 : 0x3b82f6);
+          m.emissiveIntensity = fault
+            ? 0.32
+            : strength * (0.24 + 0.1 * Math.sin(t * 6));
+        }
     },
   };
 }
