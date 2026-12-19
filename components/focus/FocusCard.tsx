@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+﻿import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import type { FocusCardData } from '@/types';
 import styles from './FocusCard.module.css';
@@ -9,8 +9,8 @@ interface FocusCardProps {
 }
 
 export default function FocusCard({ card, index }: FocusCardProps) {
-  const formattedIndex = `0${index + 1}`;
-
+  const description = [card.category, card.description].filter(Boolean).join('. ');
+  const descriptionId = description ? `focus-${card.id}-description` : undefined;
   return (
     <article
       className={styles.card}
@@ -19,31 +19,39 @@ export default function FocusCard({ card, index }: FocusCardProps) {
       aria-label={`${card.title} — ${card.status}`}
     >
       <div className={styles.imageWrapper}>
-        <Image 
-          src={card.visual} 
-          alt="" 
-          fill 
-          className={styles.image} 
-          sizes="(max-width: 768px) 288px, 320px"
+        <Image
+          src={card.visual}
+          alt=""
+          fill
+          className={styles.image}
+          sizes="(max-width: 767px) 256px, 320px"
         />
-        <div className={styles.gradientOverlay} />
       </div>
-
-      <div className={styles.content}>
-        <span
-          className={styles.statusTag}
-          aria-label={`Status: ${card.status}`}
-        >
-          {card.status}
+      <span className={styles.statusTag}>{card.status}</span>
+      <div className={styles.caption}>
+        <span className={styles.index}>
+          {String(index + 1).padStart(2, '0')}
         </span>
-        
-        <div className={styles.titleWrapper}>
-          <span className={styles.index}>{formattedIndex}{card.category && " / " + card.category.toUpperCase()}</span>
-          <h3 className={styles.title}>{card.href ? (
-            <a className={styles.link} href={card.href} aria-label={`Explore ${card.title}`}>{card.title}<ArrowUpRight className={styles.linkIcon} aria-hidden="true" strokeWidth={1.6} /></a>
-          ) : card.title}</h3>
-          {card.description && <p className={styles.description}>{card.description}</p>}
-        </div>
+        <h3 className={styles.title}>
+          {card.href ? (
+            <a
+              className={styles.link}
+              href={card.href}
+              aria-label={`Explore ${card.title}`}
+              aria-describedby={descriptionId}
+            >
+              {card.title}
+              <ArrowUpRight
+                className={styles.linkIcon}
+                aria-hidden="true"
+                strokeWidth={1.6}
+              />
+            </a>
+          ) : (
+            card.title
+          )}
+        </h3>
+        {description && <span id={descriptionId} hidden>{description}</span>}
       </div>
     </article>
   );
